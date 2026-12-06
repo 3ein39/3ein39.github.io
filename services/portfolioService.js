@@ -16,9 +16,11 @@ function isPortfolioPayload(data) {
         && data.links?.resume
         && data.profile?.name
         && data.hero?.bio
+        && data.sections?.experience
         && data.sections?.work
         && data.sections?.recommendations
         && data.sections?.contact
+        && Array.isArray(data.experience)
         && Array.isArray(data.projects),
     )
 }
@@ -37,7 +39,9 @@ export class PortfolioService {
         const fetcher = import.meta.server ? useRequestFetch() : $fetch
 
         try {
-            const data = await fetcher(endpoint)
+            // Static hosts such as GitHub Pages serve the extensionless API files as
+            // application/octet-stream, which ofetch would otherwise return as a Blob.
+            const data = await fetcher(endpoint, { responseType: 'json' })
 
             if (!isPortfolioPayload(data)) {
                 throw new Error(`Portfolio endpoint returned invalid ${normalizedLocale} data`)
