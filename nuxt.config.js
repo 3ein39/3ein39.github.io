@@ -7,12 +7,17 @@ export default defineNuxtConfig({
   app: {
     baseURL: '/',
   },
+  runtimeConfig: {
+    public: {
+      siteUrl: 'https://3ein39.github.io',
+    },
+  },
   ssr: true,
   nitro: {
     preset: 'static',
     compatibilityDate: '2026-04-30',
     prerender: {
-      routes: ['/api/portfolio/en', '/api/portfolio/ar'],
+      routes: ['/', '/ar/', '/api/portfolio/en', '/api/portfolio/ar'],
     },
   },
 })

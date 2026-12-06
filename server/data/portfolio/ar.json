@@ -27,22 +27,29 @@
     "ctaContact": "تواصل معي"
   },
   "skills": [
-    "Vue.js",
-    "Nuxt",
     "TypeScript",
+    "NestJS",
+    "PostgreSQL",
+    "Vue 3",
+    "Nuxt",
     "TailwindCSS",
     "Node.js",
-    "NestJS",
     "MongoDB",
-    "MySQL",
-    "REST APIs"
+    "Playwright",
+    "REST & GraphQL"
   ],
   "nav": [
+    { "label": "الخبرة", "href": "#experience", "sectionId": "experience" },
     { "label": "الأعمال", "href": "#projects", "sectionId": "projects" },
     { "label": "التوصيات", "href": "#testimonials", "sectionId": "testimonials" },
     { "label": "التواصل", "href": "#contact", "sectionId": "contact" }
   ],
   "sections": {
+    "experience": {
+      "eyebrow": "الخبرة",
+      "title": "أين عملت.",
+      "description": "فرق منتجات ومجتمعات، من شاشات الواجهة الأمامية إلى واجهات الخادم البرمجية والأدوات التي تدعمها."
+    },
     "work": {
       "eyebrow": "الأعمال",
       "title": "مشاريع مختارة.",
@@ -74,26 +81,82 @@
       "emailGreeting": "مرحباً حسين،"
     }
   },
+  "experience": [
+    {
+      "company": "Wisemen",
+      "location": "عن بُعد · بلجيكا",
+      "stack": ["NestJS", "PostgreSQL", "pg-boss", "Vue 3", "TailwindCSS", "Formango", "Playwright"],
+      "roles": [
+        {
+          "title": "مطور Full-stack",
+          "period": "أكتوبر 2026 – الآن",
+          "highlights": [
+            "أصلحت تسرّب اتصالات Postgres في قالب مشاريع NestJS المشترك بإعادة استخدام عميل pg-boss واحد بين تطبيقات الاختبار المخزّنة مؤقتاً. انخفضت الاتصالات في مجموعة من 5,900 اختبار من 92 إلى 4، وأصبحت اختبارات القالب تعمل في نحو 8 ثوانٍ بدلاً من 14.8 ثانية.",
+            "أبني الميزات من البداية إلى النهاية، من واجهات NestJS البرمجية مع اختبارات e2e إلى شاشات Vue 3 المبنية من تصاميم Figma بمكونات نظام التصميم المشترك."
+          ]
+        },
+        {
+          "title": "مطور واجهات أمامية",
+          "period": "يوليو 2025 – فبراير 2026",
+          "highlights": [
+            "بنيت نماذج ديناميكية مع التحقق من المدخلات باستخدام Formango، وواجهات متجاوبة باستخدام Vue.js وTailwindCSS.",
+            "تتبّعت الأخطاء وأعدت هيكلة ميزات قائمة لتحسين الأداء وسهولة الصيانة.",
+            "تمت ترقيتي من Starter إلى Junior II خلال ستة أشهر."
+          ]
+        }
+      ]
+    },
+    {
+      "company": "مربع",
+      "location": "الفيوم · مصر",
+      "stack": ["MongoDB", "Express", "Vue.js", "Node.js", "Nuxt", "GraphQL"],
+      "roles": [
+        {
+          "title": "مطور Full-stack",
+          "period": "مارس 2024 – ديسمبر 2024",
+          "highlights": [
+            "قدت تطوير موقع الشركة باستخدام MEVN، وحققت نتيجة أداء 95+ في Google Lighthouse.",
+            "بنيت الواجهة الأمامية لموقع السفر Infinite Journeys باستخدام Vue.js وNuxt مع ربط واجهات REST وGraphQL."
+          ]
+        }
+      ]
+    },
+    {
+      "company": "مجتمع ICPC بجامعة الفيوم",
+      "location": "الفيوم · مصر",
+      "stack": ["C++", "الخوارزميات", "هياكل البيانات"],
+      "roles": [
+        {
+          "title": "نائب قائد المجتمع ومرشد",
+          "period": "نوفمبر 2022 – فبراير 2024",
+          "highlights": [
+            "أرشدت أكثر من 100 طالب في الخوارزميات وهياكل البيانات وحل المشكلات، ونظمت مسابقات تجريبية لتدريبهم على العمل تحت ضغط الوقت.",
+            "حققت المركز 21 (2022) والمركز 28 (2023) من بين نحو 280 فريقاً في تصفيات ECPC."
+          ]
+        }
+      ]
+    }
+  ],
   "projects": [
     {
       "title": "ServiceSphere",
-      "category": "سوق خدمات للجوال",
-      "summary": "تطبيق سوق خدمات بمساعدة الذكاء الاصطناعي، دردشة فورية، وتجربة ثنائية اللغة مبنية على الثقة وسرعة الاكتشاف.",
-      "stack": ["React Native", "AI", "دردشة فورية"],
-      "githubUrl": "https://github.com/Service-Sphere-GP/react-native"
+      "category": "سوق خدمات بالذكاء الاصطناعي · قائد الفريق",
+      "summary": "مشروع تخرج قدت فريقه: سوق خدمات ثنائي اللغة (عربي/إنجليزي) لنظامي iOS وAndroid مع الحجوزات والدردشة الفورية ولوحة تحكم للإدارة. يحلل الذكاء الاصطناعي مراجعات العملاء ويقدم لمقدمي الخدمات نصائح للتحسين بدقة 90% للمراجعات الإنجليزية و80% للعربية.",
+      "stack": ["React Native", "TypeScript", "Node.js", "AI", "دردشة فورية"],
+      "githubUrl": "https://github.com/Service-Sphere-GP"
     },
     {
-      "title": "YelpCamp",
-      "category": "تطبيق ويب full-stack",
-      "summary": "تطبيق مراجعات مخيمات مع مصادقة، عمليات CRUD، واكتشاف المواقع عبر الخرائط باستخدام Node و Express و MongoDB.",
-      "stack": ["Node.js", "Express", "MongoDB", "Mapbox"],
-      "githubUrl": "https://github.com/3ein39/YelpCamp"
+      "title": "خوارزميات متوازية مع MPI",
+      "category": "حوسبة متوازية",
+      "summary": "تطبيقات MPI لخوارزميات Quick Search وإيجاد الأعداد الأولية وBitonic Sort وRadix Sort وSample Sort، مع تحليل للأداء وقابلية التوسع حسب عدد العمليات.",
+      "stack": ["C++", "MPI", "Python"],
+      "githubUrl": "https://github.com/3ein39/Parallel-Search-and-Sorting-Algorithms-with-MPI"
     },
     {
       "title": "BookEra",
-      "category": "تطبيق ويب",
-      "summary": "تطبيق لتصفح الكتب واكتشافها مع تدفقات واضحة وواجهة هادئة موجهة للقراءة.",
-      "stack": ["JavaScript", "Web", "Git"],
+      "category": "تجارة إلكترونية full-stack",
+      "summary": "منصة يشتري فيها القرّاء الكتب ويعرض فيها البائعون المستقلون مجموعاتهم، مع الحسابات والبحث والتقييمات والمراجعات ورفع الصور.",
+      "stack": ["Node.js", "Express", "MongoDB", "Passport", "EJS"],
       "githubUrl": "https://github.com/3ein39/BookEra"
     }
   ],

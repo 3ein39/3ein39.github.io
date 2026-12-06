@@ -27,22 +27,29 @@
     "ctaContact": "Get in touch"
   },
   "skills": [
-    "Vue.js",
-    "Nuxt",
     "TypeScript",
+    "NestJS",
+    "PostgreSQL",
+    "Vue 3",
+    "Nuxt",
     "TailwindCSS",
     "Node.js",
-    "NestJS",
     "MongoDB",
-    "MySQL",
-    "REST APIs"
+    "Playwright",
+    "REST & GraphQL"
   ],
   "nav": [
+    { "label": "Experience", "href": "#experience", "sectionId": "experience" },
     { "label": "Work", "href": "#projects", "sectionId": "projects" },
     { "label": "Recommendations", "href": "#testimonials", "sectionId": "testimonials" },
     { "label": "Contact", "href": "#contact", "sectionId": "contact" }
   ],
   "sections": {
+    "experience": {
+      "eyebrow": "Experience",
+      "title": "Where I've worked.",
+      "description": "Product teams and communities, from frontend screens to backend APIs and the tooling behind them."
+    },
     "work": {
       "eyebrow": "Work",
       "title": "Selected projects.",
@@ -74,26 +81,82 @@
       "emailGreeting": "Hi Hussein,"
     }
   },
+  "experience": [
+    {
+      "company": "Wisemen",
+      "location": "Remote · Belgium",
+      "stack": ["NestJS", "PostgreSQL", "pg-boss", "Vue 3", "TailwindCSS", "Formango", "Playwright"],
+      "roles": [
+        {
+          "title": "Full-Stack Developer",
+          "period": "Oct 2026 – Present",
+          "highlights": [
+            "Fixed a Postgres connection leak in the shared NestJS project template by reusing one pg-boss client across cached test apps. Connections on a 5,900-test suite dropped from 92 to 4, and the template's suite now runs in about 8s instead of 14.8s.",
+            "Build features end to end, from NestJS APIs with e2e tests to Vue 3 screens built from Figma with shared design-system components."
+          ]
+        },
+        {
+          "title": "Frontend Developer",
+          "period": "Jul 2025 – Feb 2026",
+          "highlights": [
+            "Built dynamic forms with validation using Formango, and responsive interfaces with Vue.js and TailwindCSS.",
+            "Debugged and refactored existing features to improve performance and maintainability.",
+            "Promoted from Starter to Junior II within six months."
+          ]
+        }
+      ]
+    },
+    {
+      "company": "Murabba",
+      "location": "Fayoum · Egypt",
+      "stack": ["MongoDB", "Express", "Vue.js", "Node.js", "Nuxt", "GraphQL"],
+      "roles": [
+        {
+          "title": "Full-Stack Developer",
+          "period": "Mar 2024 – Dec 2024",
+          "highlights": [
+            "Led development of the company website on the MEVN stack, reaching a Google Lighthouse performance score of 95+.",
+            "Built the frontend of the Infinite Journeys travel site with Vue.js and Nuxt, integrating REST and GraphQL APIs."
+          ]
+        }
+      ]
+    },
+    {
+      "company": "ICPC Fayoum University Community",
+      "location": "Fayoum · Egypt",
+      "stack": ["C++", "Algorithms", "Data structures"],
+      "roles": [
+        {
+          "title": "Vice Community Leader & Mentor",
+          "period": "Nov 2022 – Feb 2024",
+          "highlights": [
+            "Mentored 100+ students in algorithms, data structures and problem solving, and ran mock contests to train them for time pressure.",
+            "Placed 21st (2022) and 28th (2023) of about 280 teams in the ECPC qualifications."
+          ]
+        }
+      ]
+    }
+  ],
   "projects": [
     {
       "title": "ServiceSphere",
-      "category": "Mobile marketplace",
-      "summary": "AI-assisted services marketplace with real-time chat and bilingual UX, built around trust and fast discovery.",
-      "stack": ["React Native", "AI", "Real-time chat"],
-      "githubUrl": "https://github.com/Service-Sphere-GP/react-native"
+      "category": "AI-powered marketplace · Team lead",
+      "summary": "Graduation project I led: a bilingual (Arabic/English) iOS and Android marketplace with bookings, real-time chat and an admin dashboard. AI analysis of customer reviews gives providers improvement advice, with 90% accuracy in English and 80% in Arabic.",
+      "stack": ["React Native", "TypeScript", "Node.js", "AI", "Real-time chat"],
+      "githubUrl": "https://github.com/Service-Sphere-GP"
     },
     {
-      "title": "YelpCamp",
-      "category": "Full-stack web app",
-      "summary": "Campground review app with auth, CRUD flows, and map-based discovery using Node, Express, and MongoDB.",
-      "stack": ["Node.js", "Express", "MongoDB", "Mapbox"],
-      "githubUrl": "https://github.com/3ein39/YelpCamp"
+      "title": "Parallel Algorithms with MPI",
+      "category": "Parallel computing",
+      "summary": "MPI implementations of Quick Search, prime finding, Bitonic Sort, Radix Sort and Sample Sort, with performance and scaling analysis across process counts.",
+      "stack": ["C++", "MPI", "Python"],
+      "githubUrl": "https://github.com/3ein39/Parallel-Search-and-Sorting-Algorithms-with-MPI"
     },
     {
       "title": "BookEra",
-      "category": "Web application",
-      "summary": "Book browsing and discovery app focused on clear catalog flows and a calm reading-oriented interface.",
-      "stack": ["JavaScript", "Web", "Git"],
+      "category": "Full-stack e-commerce",
+      "summary": "Book marketplace where readers buy and independent sellers list their collections, with accounts, search, ratings and reviews, and image uploads.",
+      "stack": ["Node.js", "Express", "MongoDB", "Passport", "EJS"],
       "githubUrl": "https://github.com/3ein39/BookEra"
     }
   ],

@@ -9,8 +9,12 @@ endpoint. Keep generated `.nuxt/` and `.output/` files out of source changes.
 
 ## Architecture
 
-- `pages/index.vue` is the main page and owns portfolio loading, locale
-  switching, theme switching, SEO metadata, and section observation.
+- `pages/[[locale]].vue` is the main page and owns portfolio loading, locale
+  switching, theme switching, SEO metadata, and section observation. It is
+  prerendered once per locale: English at `/` and Arabic at `/ar/`
+  (`localePath()` in `constants/locales.js`). Switching locale navigates
+  between those URLs; `/` redirects to `/ar/` on the client when the saved
+  choice or browser language is Arabic.
 - `components/portfolio/` contains presentational Vue components. Pass content
   and theme classes through props rather than duplicating page-level state.
 - `composables/`, `controllers/`, and `services/` contain the client-side

@@ -19,6 +19,9 @@
                 :linkedin-url="portfolio.links.linkedin" :profile="portfolio.profile" :skills="portfolio.skills"
                 :theme-styles="themeStyles" :ui="portfolio.ui" />
 
+            <ExperienceSection :experience="portfolio.experience" :section="portfolio.sections.experience"
+                :theme-styles="themeStyles" />
+
             <ProjectsSection :projects="portfolio.projects" :section="portfolio.sections.work"
                 :theme-styles="themeStyles" />
 
@@ -36,8 +39,16 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { LOCALE_STORAGE_KEY, SUPPORTED_LOCALES } from '~/constants/locales'
+import {
+    DEFAULT_LOCALE,
+    LOCALE_META,
+    LOCALE_STORAGE_KEY,
+    SUPPORTED_LOCALES,
+    isSupportedLocale,
+    localePath,
+} from '~/constants/locales'
 import ContactSection from '~/components/portfolio/ContactSection.vue'
+import ExperienceSection from '~/components/portfolio/ExperienceSection.vue'
 import HeroSection from '~/components/portfolio/HeroSection.vue'
 import LayoutBackdrop from '~/components/portfolio/LayoutBackdrop.vue'
 import PortfolioFooter from '~/components/portfolio/PortfolioFooter.vue'
@@ -45,27 +56,41 @@ import PortfolioNavbar from '~/components/portfolio/PortfolioNavbar.vue'
 import ProjectsSection from '~/components/portfolio/ProjectsSection.vue'
 import TestimonialsSection from '~/components/portfolio/TestimonialsSection.vue'
 
+definePageMeta({
+    // `/` is the default locale; `/en` would duplicate it, so only other locales get a prefix.
+    validate: (route) => {
+        const routeLocale = route.params.locale
+        return !routeLocale || (isSupportedLocale(routeLocale) && routeLocale !== DEFAULT_LOCALE)
+    },
+    // Keep the reader's scroll position when switching between `/` and `/ar/`.
+    scrollToTop: false,
+})
+
+const route = useRoute()
+const runtimeConfig = useRuntimeConfig()
 const portfolioController = usePortfolio()
 const localeCookie = useCookie(LOCALE_STORAGE_KEY, {
-    default: () => 'en',
     maxAge: 60 * 60 * 24 * 365,
     sameSite: 'lax',
 })
-const { resolveRequestLocale } = useRequestLocale(localeCookie)
 
-const { data: portfolio, pending } = await useAsyncData('portfolio-content', async () => {
-    const locale = resolveRequestLocale()
-    const data = await portfolioController.load(locale)
-    portfolioController.persistLocale(locale, localeCookie)
-    return data
-})
+const routeLocale = route.params.locale || DEFAULT_LOCALE
 
-const locale = computed(() => portfolio.value?.locale ?? 'en')
+const { data: portfolio, pending } = await useAsyncData(
+    `portfolio-${routeLocale}`,
+    () => portfolioController.load(routeLocale),
+)
+
+const locale = computed(() => portfolio.value?.locale ?? routeLocale)
 const isRtl = computed(() => locale.value === 'ar')
 
 const footerRightText = ''
 
-const theme = ref('dark')
+const siteBaseUrl = `${runtimeConfig.public.siteUrl.replace(/\/$/, '')}${runtimeConfig.app.baseURL.replace(/\/$/, '')}`
+const absoluteLocaleUrl = (code) => `${siteBaseUrl}${localePath(code)}`
+
+// Shared state so the theme survives the page remount when the locale route changes.
+const theme = useState('portfolio-theme', () => 'dark')
 const isLocaleSwitching = ref(false)
 const activeSection = ref('top')
 let sectionObserver
@@ -119,6 +144,8 @@ watch(
             ogTitle: content.seo.ogTitle,
             ogDescription: content.seo.ogDescription,
             ogType: 'website',
+            ogUrl: absoluteLocaleUrl(content.locale),
+            ogLocale: LOCALE_META[content.locale]?.ogLocale,
             twitterCard: 'summary_large_image',
         })
 
@@ -127,14 +154,23 @@ watch(
                 lang: content.locale,
                 dir: content.dir,
             },
-            link: content.locale === 'ar'
-                ? [
-                    {
-                        rel: 'stylesheet',
-                        href: 'https://db.onlinewebfonts.com/c/b58d9f69d019fcca259c3fe3424aef9e?family=Montserrat-Arabic',
-                    },
-                ]
-                : [],
+            link: [
+                { rel: 'canonical', href: absoluteLocaleUrl(content.locale) },
+                ...SUPPORTED_LOCALES.map((code) => ({
+                    rel: 'alternate',
+                    hreflang: code,
+                    href: absoluteLocaleUrl(code),
+                })),
+                { rel: 'alternate', hreflang: 'x-default', href: absoluteLocaleUrl(DEFAULT_LOCALE) },
+                ...(content.locale === 'ar'
+                    ? [
+                        {
+                            rel: 'stylesheet',
+                            href: 'https://db.onlinewebfonts.com/c/b58d9f69d019fcca259c3fe3424aef9e?family=Montserrat-Arabic',
+                        },
+                    ]
+                    : []),
+            ],
             bodyAttrs: {
                 class: content.locale === 'ar' ? 'font-arabic' : '',
             },
@@ -173,15 +209,30 @@ const toggleLocale = async () => {
     isLocaleSwitching.value = true
 
     try {
-        const nextPortfolio = await portfolioController.load(nextLocale)
-        portfolio.value = nextPortfolio
         portfolioController.persistLocale(nextLocale, localeCookie)
+        await navigateTo(localePath(nextLocale))
     } catch (error) {
-        localeCookie.value = previousLocale
+        portfolioController.persistLocale(previousLocale, localeCookie)
         console.error('Failed to switch portfolio locale.', error)
     } finally {
         isLocaleSwitching.value = false
     }
+}
+
+// The prerendered `/` is always English, so pick up a saved or browser-level
+// Arabic preference on the client. An explicit locale URL (e.g. a shared
+// `/ar/` link) always wins and becomes the saved preference.
+const restorePreferredLocale = () => {
+    const savedLocale = [localeCookie.value, localStorage.getItem(LOCALE_STORAGE_KEY)]
+        .find((value) => isSupportedLocale(value))
+    const browserLocale = navigator.language?.toLowerCase().startsWith('ar') ? 'ar' : undefined
+    const preferredLocale = savedLocale ?? browserLocale ?? DEFAULT_LOCALE
+
+    if (routeLocale === DEFAULT_LOCALE && preferredLocale !== DEFAULT_LOCALE) {
+        return navigateTo(localePath(preferredLocale), { replace: true })
+    }
+
+    portfolioController.persistLocale(routeLocale, localeCookie)
 }
 
 const setupSectionObserver = () => {
@@ -217,17 +268,7 @@ onMounted(() => {
     const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
     applyTheme(storedTheme ?? preferredTheme)
 
-    const legacyLocale = localStorage.getItem(LOCALE_STORAGE_KEY)
-    if (legacyLocale && legacyLocale !== portfolio.value?.locale) {
-        portfolioController.load(legacyLocale)
-            .then((content) => {
-                portfolio.value = content
-                portfolioController.persistLocale(legacyLocale, localeCookie)
-            })
-            .catch((error) => {
-                console.error('Failed to restore the saved portfolio locale.', error)
-            })
-    }
+    restorePreferredLocale()
 
     if (portfolio.value) {
         portfolioController.syncPortfolio(portfolio.value)
