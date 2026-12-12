@@ -1,55 +1,80 @@
 <template>
-    <section id="projects" data-section="projects" class="scroll-mt-28 py-8 lg:py-12">
-        <SectionReveal>
-            <SectionHeading :description="section.description" :eyebrow="section.eyebrow" :title="section.title"
-                :theme-styles="themeStyles" />
+    <section id="projects" data-section="projects" class="scroll-mt-28 py-20 sm:py-28">
+        <SectionHeading :description="section.description" :eyebrow="section.eyebrow" :title="section.title"
+            :theme-styles="themeStyles" />
 
-            <div class="grid gap-0 border-l border-t border-[#176b4d]/30 md:grid-cols-2 lg:grid-cols-3">
-                <a v-for="project in projects" :key="project.title" :href="project.githubUrl" target="_blank"
-                    rel="noreferrer" :aria-label="`${project.title} — ${section.clickHint}`"
-                    :class="[themeStyles.panel, cardClass]">
-                    <p :class="themeStyles.accentText"
-                        class="text-xs font-bold uppercase tracking-[0.2em] text-pretty">
-                        {{ project.category }}
-                    </p>
-                    <h3 class="mt-3 text-2xl font-black transition-colors duration-300 group-hover:text-[#176b4d]">
-                        {{ project.title }}
-                    </h3>
-                    <p :class="themeStyles.textMuted" class="mt-4 flex-1 text-base leading-7">{{ project.summary }}</p>
+        <div class="grid gap-4 md:grid-cols-2">
+            <a v-for="(project, index) in projects" :key="project.title" :href="project.githubUrl" target="_blank"
+                rel="noreferrer" :aria-label="`${project.title}: ${section.viewOnGithub}`"
+                :class="[themeStyles.surface, themeStyles.focusRing, index === 0 ? 'md:col-span-2' : '']"
+                class="reveal group relative isolate flex flex-col overflow-hidden rounded-[32px] p-7 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:p-9"
+                @pointermove="trackPointer">
+                <!-- Cursor-following glow; position comes from CSS variables, not reactive state. -->
+                <span aria-hidden="true"
+                    class="pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                    :style="{ background: `radial-gradient(560px circle at var(--spot-x, 50%) var(--spot-y, 0%), ${themeStyles.spotlight}, transparent 45%)` }" />
 
-                    <ul class="mt-5 flex flex-wrap gap-2">
-                        <li v-for="item in project.stack" :key="item"
-                            :class="[themeStyles.chip, 'border px-2 py-1 text-xs font-medium']">
+                <div class="flex items-start justify-between gap-4">
+                    <p :class="themeStyles.accentText" class="text-sm font-semibold">{{ project.category }}</p>
+                    <span :class="themeStyles.secondaryButton"
+                        class="grid h-10 w-10 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-45 rtl:-scale-x-100 rtl:group-hover:-rotate-45">
+                        <PhArrowUpRight :size="18" weight="bold" aria-hidden="true" />
+                    </span>
+                </div>
+
+                <div :class="index === 0 && project.metrics?.length ? 'lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12' : ''"
+                    class="flex flex-1 flex-col">
+                    <div class="flex flex-col">
+                        <h3 :class="index === 0 ? 'mt-4 text-4xl sm:text-5xl' : 'mt-3 text-2xl sm:text-3xl'"
+                            class="font-semibold tracking-[-0.035em] text-balance">
+                            {{ project.title }}
+                        </h3>
+
+                        <p :class="[themeStyles.textMuted, index === 0 ? 'text-lg' : 'text-base']"
+                            class="mt-4 leading-relaxed text-pretty">
+                            {{ project.summary }}
+                        </p>
+                    </div>
+
+                    <dl v-if="project.metrics?.length" class="mt-8 grid grid-cols-2 gap-3 lg:mt-4 lg:self-end">
+                        <div v-for="metric in project.metrics" :key="metric.label" :class="themeStyles.card"
+                            class="flex flex-col-reverse justify-end rounded-[22px] p-5">
+                            <dt :class="themeStyles.textMuted" class="mt-2 text-sm leading-snug">{{ metric.label }}</dt>
+                            <dd class="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl">
+                                <span dir="ltr">{{ metric.value }}</span>
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="mt-auto pt-8">
+                    <ul class="flex flex-wrap gap-1.5">
+                        <li v-for="item in project.stack" :key="item" :class="themeStyles.chip"
+                            class="rounded-full px-3 py-1 text-xs font-medium">
                             {{ item }}
                         </li>
                     </ul>
+                    <p :class="themeStyles.textMuted" class="mt-6 inline-flex items-center gap-2 text-sm font-medium">
+                        <PhGithubLogo :size="16" weight="fill" aria-hidden="true" />
+                        {{ section.viewOnGithub }}
+                    </p>
+                </div>
+            </a>
+        </div>
 
-                    <div
-                        :class="[themeStyles.card, actionBarClass]">
-                        <span :class="themeStyles.textMuted" class="text-xs leading-5 sm:text-sm">
-                            {{ section.clickHint }}
-                        </span>
-                        <span :class="themeStyles.accentText" class="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold">
-                            <span>{{ section.viewOnGithub }}</span>
-                            <span aria-hidden="true" class="inline-block transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5">→</span>
-                        </span>
-                    </div>
-                </a>
-            </div>
-
-            <p class="mt-8">
-                <a :href="section.githubProjectsUrl" target="_blank" rel="noreferrer"
-                    :class="[themeStyles.accentText, 'text-sm font-semibold underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#176b4d]']">
-                    {{ section.githubLink }}
-                </a>
-            </p>
-        </SectionReveal>
+        <p class="reveal mt-10">
+            <a :href="section.githubProjectsUrl" target="_blank" rel="noreferrer"
+                :class="[themeStyles.accentText, themeStyles.focusRing]"
+                class="group inline-flex items-center gap-2 rounded-full text-[15px] font-semibold focus:outline-none focus-visible:ring-2">
+                {{ section.githubLink }}
+            </a>
+        </p>
     </section>
 </template>
 
 <script setup>
+import { PhArrowUpRight, PhGithubLogo } from '@phosphor-icons/vue'
 import SectionHeading from './SectionHeading.vue'
-import SectionReveal from './SectionReveal.vue'
 
 defineProps({
     themeStyles: {
@@ -66,35 +91,10 @@ defineProps({
     },
 })
 
-const cardClass = [
-    'group relative flex h-full flex-col overflow-hidden border-b border-r border-[#176b4d]/30 p-6',
-    'cursor-pointer transition-all duration-300 ease-out',
-    'hover:-translate-y-1 hover:bg-[#176b4d]/10',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b4d] focus-visible:ring-offset-2',
-    'active:translate-y-0 active:scale-[0.99]',
-]
-
-const actionBarClass = [
-    'mt-6 flex items-center justify-between gap-3 border-t border-[#176b4d]/25 pt-4',
-    'translate-y-3 opacity-0 transition-all duration-300 ease-out',
-    'group-hover:translate-y-0 group-hover:opacity-100',
-    'group-focus-visible:translate-y-0 group-focus-visible:opacity-100',
-]
-</script>
-
-<style scoped>
-@media (prefers-reduced-motion: reduce) {
-    a {
-        transition: none !important;
-    }
-
-    a:hover {
-        transform: none !important;
-    }
-
-    .mt-6 {
-        opacity: 1 !important;
-        transform: none !important;
-    }
+const trackPointer = (event) => {
+    const card = event.currentTarget
+    const rect = card.getBoundingClientRect()
+    card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
+    card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)
 }
-</style>
+</script>

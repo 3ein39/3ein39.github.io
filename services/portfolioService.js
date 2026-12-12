@@ -20,6 +20,8 @@ function isPortfolioPayload(data) {
         && data.sections?.work
         && data.sections?.recommendations
         && data.sections?.contact
+        && Array.isArray(data.highlights)
+        && data.palette?.groups
         && Array.isArray(data.experience)
         && Array.isArray(data.projects),
     )

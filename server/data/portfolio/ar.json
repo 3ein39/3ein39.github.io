@@ -11,7 +11,7 @@
     "name": "حسين هاني",
     "navSubtitle": "مطور Full-stack · NestJS/Vue · MEVN",
     "initials": "HH",
-    "photoUrl": "https://res.cloudinary.com/ein39/image/upload/v1779631404/Personall/formal_kflp7m.png"
+    "photoUrl": "https://res.cloudinary.com/ein39/image/upload/f_auto,q_auto,w_900/v1779631404/Personall/formal_kflp7m.png"
   },
   "links": {
     "email": "hussein.hany.cs@gmail.com",
@@ -26,6 +26,7 @@
     "ctaWork": "عرض الأعمال",
     "ctaContact": "تواصل معي"
   },
+  "highlights": [],
   "skills": [
     "TypeScript",
     "NestJS",
@@ -143,6 +144,10 @@
       "category": "سوق خدمات بالذكاء الاصطناعي · قائد الفريق",
       "summary": "مشروع تخرج قدت فريقه: سوق خدمات ثنائي اللغة (عربي/إنجليزي) لنظامي iOS وAndroid مع الحجوزات والدردشة الفورية ولوحة تحكم للإدارة. يحلل الذكاء الاصطناعي مراجعات العملاء ويقدم لمقدمي الخدمات نصائح للتحسين بدقة 90% للمراجعات الإنجليزية و80% للعربية.",
       "stack": ["React Native", "TypeScript", "Node.js", "AI", "دردشة فورية"],
+      "metrics": [
+        { "value": "90%", "label": "دقة تحليل المراجعات الإنجليزية" },
+        { "value": "80%", "label": "دقة تحليل المراجعات العربية" }
+      ],
       "githubUrl": "https://github.com/Service-Sphere-GP"
     },
     {
@@ -179,6 +184,29 @@
     "cvShort": "السيرة",
     "linkedin": "LinkedIn",
     "github": "GitHub",
-    "switchLanguage": "تغيير اللغة"
+    "switchLanguage": "تغيير اللغة",
+    "copyEmail": "نسخ البريد الإلكتروني",
+    "copied": "تم نسخ البريد الإلكتروني",
+    "skillsLabel": "المهارات",
+    "highlightsLabel": "لمحة سريعة",
+    "paletteHint": "اضغط {key} لفتح قائمة الأوامر"
+  },
+  "palette": {
+    "title": "قائمة الأوامر",
+    "placeholder": "اكتب أمراً أو ابحث…",
+    "empty": "لا توجد نتائج",
+    "groups": { "navigate": "انتقل إلى", "actions": "إجراءات", "links": "روابط" },
+    "home": "الرئيسية",
+    "themeToDark": "التبديل إلى الوضع الداكن",
+    "themeToLight": "التبديل إلى الوضع الفاتح",
+    "switchLanguage": "Switch to English",
+    "copyEmail": "نسخ البريد الإلكتروني",
+    "openResume": "فتح السيرة الذاتية",
+    "openGithub": "فتح GitHub",
+    "openLinkedin": "فتح LinkedIn",
+    "sendEmail": "إرسال بريد إلكتروني",
+    "hintNavigate": "للتنقل",
+    "hintSelect": "للاختيار",
+    "hintClose": "للإغلاق"
   }
 }

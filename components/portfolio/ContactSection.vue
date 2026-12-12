@@ -1,69 +1,70 @@
 <template>
-    <section id="contact" data-section="contact" class="scroll-mt-28 py-8 lg:py-12">
-        <SectionReveal>
-            <SectionHeading :eyebrow="section.eyebrow" :title="section.title" :theme-styles="themeStyles" />
+    <section id="contact" data-section="contact" class="scroll-mt-28 py-20 sm:py-28">
+        <div :class="themeStyles.surface" class="reveal relative isolate overflow-hidden rounded-[40px] px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20">
+            <div aria-hidden="true" :class="themeStyles.contactGlow" class="absolute inset-0 -z-10" />
 
-            <div
-                :class="[themeStyles.panel, 'grid gap-8 border p-6 lg:grid-cols-2 lg:p-8']">
-                <div class="space-y-6">
-                    <p :class="themeStyles.textMuted" class="text-base leading-8">
+            <div class="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+                <div class="flex flex-col">
+                    <p :class="themeStyles.accentText" class="text-sm font-semibold sm:text-base">{{ section.eyebrow }}</p>
+                    <h2 class="mt-3 text-5xl font-semibold tracking-[-0.045em] sm:text-7xl">{{ section.title }}</h2>
+                    <p :class="themeStyles.textMuted" class="mt-6 max-w-md text-lg leading-relaxed text-pretty">
                         {{ section.intro }}
                     </p>
 
-                    <div class="flex flex-wrap gap-3">
-                        <a :href="`mailto:${emailAddress}`"
-                            :class="[themeStyles.primaryButton, 'inline-flex items-center justify-center border px-6 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#176b4d] focus-visible:ring-offset-2']">
-                            {{ emailAddress }}
-                        </a>
-                        <a :href="resumeUrl" target="_blank" rel="noreferrer"
-                            :class="[themeStyles.secondaryButton, 'inline-flex items-center justify-center border px-6 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#176b4d] focus-visible:ring-offset-2']">
+                    <div class="mt-10 flex flex-wrap items-center gap-3 lg:mt-auto lg:pt-10">
+                        <PillButton :href="`mailto:${emailAddress}`" variant="primary" size="lg" :theme-styles="themeStyles">
+                            <PhEnvelopeSimple :size="18" weight="bold" aria-hidden="true" />
+                            <span dir="ltr">{{ emailAddress }}</span>
+                        </PillButton>
+                        <PillButton variant="icon" size="lg" :theme-styles="themeStyles"
+                            :aria-label="copied ? ui.copied : ui.copyEmail" :title="ui.copyEmail" @click="copyEmail">
+                            <PhCheck v-if="copied" :size="18" weight="bold" :class="themeStyles.accentText" aria-hidden="true" />
+                            <PhCopy v-else :size="18" weight="bold" aria-hidden="true" />
+                        </PillButton>
+                        <PillButton :href="resumeUrl" external size="lg" :theme-styles="themeStyles">
+                            <PhFileText :size="18" weight="bold" aria-hidden="true" />
                             {{ section.resume }}
-                        </a>
+                        </PillButton>
                     </div>
+                    <p class="sr-only" aria-live="polite">{{ copied ? ui.copied : '' }}</p>
                 </div>
 
-                <form :class="[themeStyles.card, 'space-y-5 border p-5']" @submit.prevent="handleSubmit">
-                    <div>
-                        <label class="mb-2 block text-sm font-semibold" for="name">{{ section.formName }}</label>
-                        <input id="name" v-model="form.name"
-                            :class="[themeStyles.input, 'w-full border px-4 py-3 text-sm outline-none transition focus:border-[#176b4d] focus:ring-2 focus:ring-[#176b4d]/30']"
-                            autocomplete="name" required type="text" />
+                <form :class="themeStyles.card" class="space-y-4 rounded-[28px] p-5 sm:p-7" @submit.prevent="handleSubmit">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <label class="block">
+                            <span class="mb-2 block text-sm font-medium">{{ section.formName }}</span>
+                            <input v-model="form.name" :class="inputClass" autocomplete="name" name="name" required type="text">
+                        </label>
+                        <label class="block">
+                            <span class="mb-2 block text-sm font-medium">{{ section.formEmail }}</span>
+                            <input v-model="form.email" :class="inputClass" autocomplete="email" name="email" required type="email">
+                        </label>
                     </div>
+                    <label class="block">
+                        <span class="mb-2 block text-sm font-medium">{{ section.formMessage }}</span>
+                        <textarea v-model="form.message" :class="inputClass" class="min-h-36 resize-y py-3"
+                            :placeholder="section.formPlaceholder" name="message" required rows="5" />
+                    </label>
 
-                    <div>
-                        <label class="mb-2 block text-sm font-semibold" for="email">{{ section.formEmail }}</label>
-                        <input id="email" v-model="form.email"
-                            :class="[themeStyles.input, 'w-full border px-4 py-3 text-sm outline-none transition focus:border-[#176b4d] focus:ring-2 focus:ring-[#176b4d]/30']"
-                            autocomplete="email" required type="email" />
+                    <div class="flex flex-wrap items-center gap-4 pt-1">
+                        <PillButton type="submit" variant="primary" size="lg" :theme-styles="themeStyles" class="w-full sm:w-auto">
+                            {{ section.formSubmit }}
+                            <PhPaperPlaneTilt :size="18" weight="bold" class="rtl:-scale-x-100" aria-hidden="true" />
+                        </PillButton>
+                        <p v-if="statusMessage" :class="themeStyles.accentText" class="text-sm font-medium" aria-live="polite">
+                            {{ statusMessage }}
+                        </p>
                     </div>
-
-                    <div>
-                        <label class="mb-2 block text-sm font-semibold" for="message">{{ section.formMessage }}</label>
-                        <textarea id="message" v-model="form.message"
-                            :class="[themeStyles.input, 'min-h-32 w-full border px-4 py-3 text-sm outline-none transition focus:border-[#176b4d] focus:ring-2 focus:ring-[#176b4d]/30']"
-                            :placeholder="section.formPlaceholder" required rows="5" />
-                    </div>
-
-                    <button
-                        :class="[themeStyles.primaryButton, 'inline-flex w-full items-center justify-center border px-6 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#176b4d] focus-visible:ring-offset-2 sm:w-auto']"
-                        type="submit">
-                        {{ section.formSubmit }}
-                    </button>
-
-                    <p v-if="statusMessage" :class="themeStyles.accentText" class="text-sm font-medium"
-                        aria-live="polite">
-                        {{ statusMessage }}
-                    </p>
                 </form>
             </div>
-        </SectionReveal>
+        </div>
     </section>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
-import SectionHeading from './SectionHeading.vue'
-import SectionReveal from './SectionReveal.vue'
+import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+import { PhCheck, PhCopy, PhEnvelopeSimple, PhFileText, PhPaperPlaneTilt } from '@phosphor-icons/vue'
+import PillButton from './PillButton.vue'
 
 const props = defineProps({
     themeStyles: {
@@ -71,6 +72,10 @@ const props = defineProps({
         required: true,
     },
     section: {
+        type: Object,
+        required: true,
+    },
+    ui: {
         type: Object,
         required: true,
     },
@@ -84,12 +89,33 @@ const props = defineProps({
     },
 })
 
+const emit = defineEmits(['copy-email'])
+
 const form = reactive({
     name: '',
     email: '',
     message: '',
 })
 const statusMessage = ref('')
+const copied = ref(false)
+let copiedTimer
+
+const inputClass = computed(() => [
+    props.themeStyles.input,
+    'w-full rounded-2xl px-4 text-[15px] outline-none transition-shadow duration-200 focus:ring-2',
+    'h-12',
+])
+
+const copyEmail = async () => {
+    emit('copy-email')
+    copied.value = true
+    clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => {
+        copied.value = false
+    }, 2000)
+}
+
+onBeforeUnmount(() => clearTimeout(copiedTimer))
 
 const handleSubmit = () => {
     const subject = encodeURIComponent(props.section.emailSubject)

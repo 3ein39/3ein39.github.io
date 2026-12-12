@@ -25,8 +25,14 @@ endpoint. Keep generated `.nuxt/` and `.output/` files out of source changes.
   `server/data/portfolio/en.json` or `ar.json`.
 - `constants/locales.js` is the shared source for supported locales and
   locale metadata.
-- `nuxt.config.js` configures Tailwind, motion, SSR/static Nitro output, and
-  prerendered locale API routes.
+- `components/portfolio/CommandPalette.vue` is the ⌘K / Ctrl K menu (and the
+  mobile menu). Its strings live under `palette` in the locale JSON files.
+- `nuxt.config.js` configures Tailwind, `motion-v`, self-hosted fonts
+  (`@nuxt/fonts`: Geist, Playpen Sans Arabic), view transitions, SSR/static
+  Nitro output, and prerendered locale routes.
+- `assets/css/main.css` holds the global motion rules: `.rise` (hero entrance),
+  `.reveal` (CSS scroll-driven reveal), the theme view transition, and the
+  reduced-transparency fallback for `.glass` surfaces.
 - `.github/workflows/deploy.yml` installs with pnpm, generates the static site,
   and publishes `.output/public` to GitHub Pages on pushes to `main`.
 
@@ -62,6 +68,12 @@ are already installed, but pnpm is the canonical package manager because
 - Use Tailwind utility classes and the existing `themeStyles` pattern for
   light/dark styling. Avoid introducing a second styling or state-management
   system without a clear need.
+- The visual language is Apple-inspired: cool neutrals with one emerald
+  accent, rounded tiles, frosted glass header, Geist type. Keep to the
+  `themeStyles` tokens instead of new hex values in components.
+- Motion: prefer CSS (`.reveal`, `.rise`) and use `motion-v` only for what CSS
+  cannot do (scroll-linked values, counters, presence). Every animation must
+  respect `prefers-reduced-motion`. Icons come from `@phosphor-icons/vue`.
 - Existing source is JavaScript with Nuxt-generated TypeScript configuration;
   preserve the current style and add types incrementally rather than
   converting unrelated files.

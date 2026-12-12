@@ -1,68 +1,90 @@
 <template>
-    <section id="top" data-section="top" class="border-b border-[#176b4d]/30 py-8 lg:py-14">
-        <div
-            v-motion
-            :initial="{ opacity: 0, y: 20 }"
-            :enter="{ opacity: 1, y: 0, transition: { duration: 600, ease: 'easeOut' } }"
-            class="grid items-stretch gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
-            <div class="flex max-w-3xl flex-col justify-between">
-                <p
-                    :class="[themeStyles.accentText, 'mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em]']">
-                    <span :class="themeStyles.accentBg" class="h-2 w-8" />
+    <section id="top" data-section="top" class="scroll-mt-28 pt-6 sm:pt-10">
+        <div class="grid gap-4 lg:grid-cols-12">
+            <div :class="themeStyles.surface" style="--i: 0"
+                class="rise flex flex-col rounded-[32px] p-7 sm:p-12 lg:col-span-8">
+                <p :class="themeStyles.accentSoft"
+                    class="inline-flex w-fit items-center gap-2.5 rounded-full px-3.5 py-1.5 text-sm font-medium">
+                    <span class="relative flex h-2 w-2" aria-hidden="true">
+                        <span :class="themeStyles.accentBg"
+                            class="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 motion-reduce:hidden" />
+                        <span :class="themeStyles.accentBg" class="relative inline-flex h-2 w-2 rounded-full" />
+                    </span>
                     {{ hero.availability }}
                 </p>
 
-                <h1 class="max-w-3xl text-5xl font-black leading-[0.95] tracking-[-0.05em] text-balance sm:text-6xl lg:text-8xl">
+                <h1 class="rise mt-8 text-[clamp(3.25rem,8.5vw,7rem)] font-semibold leading-[0.95] tracking-[-0.045em]"
+                    style="--i: 1">
                     {{ profile.name }}
                 </h1>
-                <p :class="themeStyles.accentText" class="mt-5 text-xl font-bold sm:text-2xl">
-                    {{ hero.role }}
+
+                <p class="rise mt-5 text-2xl font-medium tracking-tight text-balance sm:text-3xl" style="--i: 2">
+                    <span :class="themeStyles.gradientText"
+                        class="bg-gradient-to-r bg-clip-text text-transparent rtl:bg-gradient-to-l">{{ hero.role }}</span>
                 </p>
 
-                <p :class="themeStyles.textMuted" class="mt-6 max-w-xl text-base leading-8 sm:text-lg">
+                <p :class="themeStyles.textMuted" class="rise mt-6 max-w-2xl text-lg leading-relaxed text-pretty"
+                    style="--i: 3">
                     {{ hero.bio }}
                 </p>
 
-                <ul class="mt-8 flex max-w-2xl flex-wrap gap-x-5 gap-y-2 border-y border-[#176b4d]/25 py-4">
-                    <li v-for="skill in skills" :key="skill"
-                        :class="[themeStyles.accentText, 'text-xs font-bold uppercase tracking-[0.12em]']">
-                        {{ skill }}
-                    </li>
-                </ul>
-
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="#projects"
-                        :class="[themeStyles.primaryButton, 'inline-flex items-center justify-center border px-6 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#176b4d] focus-visible:ring-offset-2']"
-                        @click="onAnchorClick($event, '#projects')">
+                <div class="rise mt-auto flex flex-wrap items-center gap-3 pt-10" style="--i: 4">
+                    <PillButton href="#projects" variant="primary" size="lg" :theme-styles="themeStyles"
+                        class="group" @click="onAnchorClick($event, '#projects')">
                         {{ hero.ctaWork }}
-                    </a>
-                    <a href="#contact"
-                        :class="[themeStyles.secondaryButton, 'inline-flex items-center justify-center border px-6 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#176b4d] focus-visible:ring-offset-2']"
+                        <PhArrowDown :size="18" weight="bold" aria-hidden="true"
+                            class="transition-transform duration-300 group-hover:translate-y-0.5" />
+                    </PillButton>
+                    <PillButton href="#contact" size="lg" :theme-styles="themeStyles"
                         @click="onAnchorClick($event, '#contact')">
                         {{ hero.ctaContact }}
-                    </a>
-                    <a :href="linkedinUrl" target="_blank" rel="noreferrer"
-                        :class="[themeStyles.secondaryButton, 'inline-flex items-center justify-center border px-6 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#176b4d] focus-visible:ring-offset-2']">
-                        {{ ui.linkedin }}
-                    </a>
-                    <a :href="githubUrl" target="_blank" rel="noreferrer"
-                        :class="[themeStyles.secondaryButton, 'inline-flex items-center justify-center border px-6 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#176b4d] focus-visible:ring-offset-2']">
-                        {{ ui.github }}
-                    </a>
+                    </PillButton>
+                    <span class="flex gap-2 sm:ms-auto">
+                        <PillButton :href="linkedinUrl" external variant="icon" size="lg" :theme-styles="themeStyles"
+                            :aria-label="ui.linkedin" :title="ui.linkedin">
+                            <PhLinkedinLogo :size="20" weight="fill" aria-hidden="true" />
+                        </PillButton>
+                        <PillButton :href="githubUrl" external variant="icon" size="lg" :theme-styles="themeStyles"
+                            :aria-label="ui.github" :title="ui.github">
+                            <PhGithubLogo :size="20" weight="fill" aria-hidden="true" />
+                        </PillButton>
+                    </span>
                 </div>
             </div>
 
-            <div class="relative flex min-h-64 items-end justify-end border-l border-[#176b4d]/30 pl-6 lg:min-h-full">
-                <div :class="themeStyles.accentBg" class="absolute left-0 top-0 h-24 w-24 -translate-x-1/2 -translate-y-1/2" />
-                <ProfileInitials :image-url="profile.photoUrl" :initials="profile.initials" :label="profile.name" size="lg"
-                    :theme-styles="themeStyles" class="relative shadow-[12px_12px_0_#176b4d]" />
+            <div :class="themeStyles.surface" style="--i: 2"
+                class="rise relative aspect-[4/5] overflow-hidden rounded-[32px] sm:aspect-[16/11] lg:col-span-4 lg:aspect-auto lg:min-h-[34rem]">
+                <img v-if="profile.photoUrl" :src="profile.photoUrl" :alt="profile.name" width="900" height="1125"
+                    class="absolute inset-0 h-full w-full object-cover object-[50%_25%]" fetchpriority="high"
+                    loading="eager">
+                <span v-else class="absolute inset-0 grid place-items-center text-7xl font-semibold tracking-tight">
+                    {{ profile.initials }}
+                </span>
+
+                <div :class="[themeStyles.glass, themeStyles.text]"
+                    class="glass absolute inset-x-3 bottom-3 rounded-[22px] p-3 backdrop-blur-xl backdrop-saturate-150">
+                    <ul class="flex flex-wrap gap-1.5" :aria-label="ui.skillsLabel">
+                        <li v-for="skill in skills" :key="skill" :class="themeStyles.chip"
+                            class="rounded-full px-2.5 py-1 text-xs font-medium">
+                            {{ skill }}
+                        </li>
+                    </ul>
+                </div>
             </div>
+
+            <!-- Hidden while `highlights` is empty in the locale JSON; add entries to show the counters again. -->
+            <ul v-if="highlights.length" class="grid gap-4 sm:grid-cols-2 lg:col-span-12 lg:grid-cols-4"
+                :aria-label="ui.highlightsLabel">
+                <StatTile v-for="stat in highlights" :key="stat.label" :stat="stat" :theme-styles="themeStyles" />
+            </ul>
         </div>
     </section>
 </template>
 
 <script setup>
-import ProfileInitials from './ProfileInitials.vue'
+import { PhArrowDown, PhGithubLogo, PhLinkedinLogo } from '@phosphor-icons/vue'
+import PillButton from './PillButton.vue'
+import StatTile from './StatTile.vue'
 
 defineProps({
     themeStyles: {
@@ -75,6 +97,10 @@ defineProps({
     },
     hero: {
         type: Object,
+        required: true,
+    },
+    highlights: {
+        type: Array,
         required: true,
     },
     skills: {
