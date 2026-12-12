@@ -3,9 +3,30 @@ import { defineNuxtConfig } from 'nuxt/config'
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
-  modules: ['@nuxtjs/tailwindcss', '@vueuse/motion/nuxt'],
+  modules: ['@nuxtjs/tailwindcss', '@nuxt/fonts', 'motion-v/nuxt'],
+  css: ['~/assets/css/main.css'],
+  fonts: {
+    families: [
+      { name: 'Geist', provider: 'google', weights: [400, 500, 600, 700] },
+      { name: 'Playpen Sans Arabic', provider: 'google', weights: [400, 500, 600, 700], subsets: ['arabic', 'latin'] },
+    ],
+  },
+  experimental: {
+    // Cross-fades the page when switching between the / and /ar/ routes.
+    viewTransition: true,
+  },
   app: {
     baseURL: '/',
+    head: {
+      script: [
+        {
+          // Runs before first paint: apply the saved theme, else the OS preference.
+          // Keep the storage key in sync with applyTheme() in pages/[[locale]].vue.
+          innerHTML: "(function(){try{var t=localStorage.getItem('hussein-portfolio-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}var r=document.documentElement;r.classList.toggle('dark',t==='dark');r.style.colorScheme=t}catch(e){}})()",
+          tagPosition: 'head',
+        },
+      ],
+    },
   },
   runtimeConfig: {
     public: {

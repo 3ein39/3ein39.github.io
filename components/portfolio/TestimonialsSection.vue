@@ -1,65 +1,59 @@
 <template>
-    <section id="testimonials" data-section="testimonials" class="scroll-mt-28 py-8 lg:py-12">
+    <section id="testimonials" data-section="testimonials" class="scroll-mt-28 py-20 sm:py-28">
         <SectionHeading :description="section.description" :eyebrow="section.eyebrow" :title="section.title"
             :theme-styles="themeStyles" />
 
-        <SectionReveal>
-            <div :class="[themeStyles.panel, 'border p-6 lg:p-8']">
-                <article :class="[themeStyles.card, 'overflow-hidden border']">
-                    <div
-                        class="flex flex-col gap-6 border-b border-[#176b4d]/25 p-6 sm:flex-row sm:items-center sm:justify-between">
-                        <div class="flex items-center gap-4">
-                            <ProfileInitials v-if="recommendation.photoUrl || recommendation.initials" :image-url="recommendation.photoUrl"
-                                :initials="recommendation.initials" :label="recommendation.author" size="sm"
-                                :theme-styles="themeStyles" />
-                            <div>
-                                <p :class="themeStyles.accentText"
-                                    class="text-xs font-bold uppercase tracking-[0.24em]">
-                                    {{ section.linkedinLabel }}
-                                </p>
-                                <h3 class="mt-2 text-xl font-bold">{{ recommendation.author }}</h3>
-                                <p :class="themeStyles.textMuted" class="mt-1 text-sm">{{ recommendation.role }}</p>
-                            </div>
-                        </div>
+        <figure :class="themeStyles.surface" class="reveal rounded-[32px] p-7 sm:p-12 lg:p-16">
+            <PhQuotes :size="44" weight="fill" :class="themeStyles.accentText" class="rtl:-scale-x-100"
+                aria-hidden="true" />
 
-                        <div class="rounded-2xl border px-4 py-3" :class="themeStyles.panelSoft">
-                            <p :class="themeStyles.accentText" class="text-xs font-semibold uppercase tracking-[0.24em]">
-                                {{ section.sourceLabel }}
-                            </p>
-                            <p class="mt-1 text-sm font-medium">{{ recommendation.company }}</p>
-                            <p :class="themeStyles.textMuted" class="mt-1 text-xs">{{ recommendation.date }}</p>
-                        </div>
+            <blockquote>
+                <p class="mt-6 text-2xl font-medium leading-[1.3] tracking-[-0.02em] text-balance sm:text-3xl lg:text-[2.6rem] lg:leading-[1.2]">
+                    {{ leadParagraph }}
+                </p>
+                <div class="mt-8 grid gap-6 md:grid-cols-2">
+                    <p v-for="paragraph in otherParagraphs" :key="paragraph" :class="themeStyles.textMuted"
+                        class="text-lg leading-relaxed text-pretty">
+                        {{ paragraph }}
+                    </p>
+                </div>
+            </blockquote>
+
+            <figcaption :class="themeStyles.divider"
+                class="mt-10 flex flex-col gap-6 border-t pt-8 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-4">
+                    <ProfileInitials :image-url="recommendation.photoUrl" :initials="recommendation.initials || initials"
+                        :label="recommendation.author" :theme-styles="themeStyles" />
+                    <div>
+                        <p class="text-[17px] font-semibold">{{ recommendation.author }}</p>
+                        <p :class="themeStyles.textMuted" class="text-sm">{{ recommendation.role }}</p>
                     </div>
+                </div>
 
-                    <blockquote class="relative p-6 sm:p-8">
-                        <span :class="themeStyles.accentBg"
-                            class="absolute start-6 top-6 h-10 w-1 rounded-full sm:start-8" />
-                        <div class="space-y-5 ps-5 sm:ps-8">
-                            <p v-for="paragraph in recommendation.paragraphs" :key="paragraph"
-                                class="text-base leading-8 text-balance sm:text-lg lg:text-xl">
-                                {{ paragraph }}
-                            </p>
-                        </div>
-                        <div class="mt-6 flex flex-wrap items-center gap-3 ps-5 sm:ps-8">
-                            <span v-for="tag in section.tags" :key="tag"
-                                class="rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em]"
-                                :class="themeStyles.accentText">
-                                {{ tag }}
-                            </span>
-                        </div>
-                    </blockquote>
-                </article>
-            </div>
-        </SectionReveal>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span :class="themeStyles.accentSoft"
+                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
+                        <PhLinkedinLogo :size="14" weight="fill" aria-hidden="true" />
+                        {{ section.linkedinLabel }}
+                    </span>
+                    <span v-for="tag in section.tags" :key="tag" :class="themeStyles.chip"
+                        class="rounded-full px-3 py-1 text-xs font-medium">
+                        {{ tag }}
+                    </span>
+                    <span :class="themeStyles.textMuted" class="ms-1 text-xs">{{ recommendation.date }}</span>
+                </div>
+            </figcaption>
+        </figure>
     </section>
 </template>
 
 <script setup>
+import { computed } from 'vue'
+import { PhLinkedinLogo, PhQuotes } from '@phosphor-icons/vue'
 import ProfileInitials from './ProfileInitials.vue'
 import SectionHeading from './SectionHeading.vue'
-import SectionReveal from './SectionReveal.vue'
 
-defineProps({
+const props = defineProps({
     themeStyles: {
         type: Object,
         required: true,
@@ -73,4 +67,12 @@ defineProps({
         required: true,
     },
 })
+
+const leadParagraph = computed(() => props.recommendation.paragraphs[0])
+const otherParagraphs = computed(() => props.recommendation.paragraphs.slice(1))
+const initials = computed(() => props.recommendation.author
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2))
 </script>

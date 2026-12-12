@@ -11,7 +11,7 @@
     "name": "Hussein Hany",
     "navSubtitle": "Full-stack Developer · NestJS/Vue · MEVN",
     "initials": "HH",
-    "photoUrl": "https://res.cloudinary.com/ein39/image/upload/v1779631404/Personall/formal_kflp7m.png"
+    "photoUrl": "https://res.cloudinary.com/ein39/image/upload/f_auto,q_auto,w_900/v1779631404/Personall/formal_kflp7m.png"
   },
   "links": {
     "email": "hussein.hany.cs@gmail.com",
@@ -26,6 +26,7 @@
     "ctaWork": "View work",
     "ctaContact": "Get in touch"
   },
+  "highlights": [],
   "skills": [
     "TypeScript",
     "NestJS",
@@ -143,6 +144,10 @@
       "category": "AI-powered marketplace · Team lead",
       "summary": "Graduation project I led: a bilingual (Arabic/English) iOS and Android marketplace with bookings, real-time chat and an admin dashboard. AI analysis of customer reviews gives providers improvement advice, with 90% accuracy in English and 80% in Arabic.",
       "stack": ["React Native", "TypeScript", "Node.js", "AI", "Real-time chat"],
+      "metrics": [
+        { "value": "90%", "label": "Review-analysis accuracy on English reviews" },
+        { "value": "80%", "label": "Review-analysis accuracy on Arabic reviews" }
+      ],
       "githubUrl": "https://github.com/Service-Sphere-GP"
     },
     {
@@ -179,6 +184,29 @@
     "cvShort": "CV",
     "linkedin": "LinkedIn",
     "github": "GitHub",
-    "switchLanguage": "Switch language"
+    "switchLanguage": "Switch language",
+    "copyEmail": "Copy email address",
+    "copied": "Email address copied",
+    "skillsLabel": "Skills",
+    "highlightsLabel": "At a glance",
+    "paletteHint": "Press {key} to open the command menu"
+  },
+  "palette": {
+    "title": "Command menu",
+    "placeholder": "Type a command or search…",
+    "empty": "No results",
+    "groups": { "navigate": "Go to", "actions": "Actions", "links": "Links" },
+    "home": "Home",
+    "themeToDark": "Switch to dark theme",
+    "themeToLight": "Switch to light theme",
+    "switchLanguage": "التبديل إلى العربية",
+    "copyEmail": "Copy email address",
+    "openResume": "Open resume",
+    "openGithub": "Open GitHub",
+    "openLinkedin": "Open LinkedIn",
+    "sendEmail": "Send an email",
+    "hintNavigate": "to navigate",
+    "hintSelect": "to select",
+    "hintClose": "to close"
   }
 }

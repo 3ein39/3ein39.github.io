@@ -1,6 +1,4 @@
-const SCROLL_OFFSET = -112
-const SCROLL_DURATION = 750
-
+// Native smooth scrolling; sections carry `scroll-mt-*` so the fixed header never covers them.
 export function useSmoothScroll() {
     const scrollTo = (selector) => {
         if (typeof window === 'undefined') {
@@ -13,14 +11,7 @@ export function useSmoothScroll() {
         }
 
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        if (prefersReducedMotion) {
-            target.scrollIntoView({ block: 'start' })
-            return
-        }
-
-        const { $scrollTo, scrollTo: providedScrollTo } = useNuxtApp()
-        const scroll = $scrollTo ?? providedScrollTo
-        scroll(selector, SCROLL_DURATION, { offset: SCROLL_OFFSET })
+        target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' })
     }
 
     const onAnchorClick = (event, selector) => {

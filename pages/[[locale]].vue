@@ -1,44 +1,65 @@
 <template>
-    <main :class="themeStyles.page"
-        class="relative min-h-[100dvh] overflow-hidden antialiased transition-colors duration-300">
-        <LayoutBackdrop :overlay-class="themeStyles.backgroundOverlay" />
+    <MotionConfig reduced-motion="user">
+        <main :class="themeStyles.page" class="relative min-h-[100dvh] overflow-x-clip">
+            <LayoutBackdrop :glow-class="themeStyles.backdrop" />
 
-        <div v-if="pending && !portfolio"
-            class="relative mx-auto flex min-h-[100dvh] w-full max-w-7xl items-center justify-center px-4">
-            <p :class="themeStyles.textMuted" class="text-sm">Loading…</p>
-        </div>
+            <div v-if="pending && !portfolio"
+                class="relative mx-auto flex min-h-[100dvh] w-full max-w-6xl items-center justify-center px-4">
+                <p :class="themeStyles.textMuted" class="text-sm">Loading…</p>
+            </div>
 
-        <div v-else-if="portfolio"
-            class="relative mx-auto flex min-h-[100dvh] w-full max-w-7xl flex-col px-4 pb-16 pt-24 sm:px-6 lg:px-10">
-            <PortfolioNavbar :active-section="activeSection" :is-dark="isDark" :is-rtl="isRtl" :locale="locale"
-                :nav-items="portfolio.nav" :portfolio="portfolio" :resume-url="portfolio.links.resume"
-                :theme-styles="themeStyles" :is-locale-switching="isLocaleSwitching"
-                @toggle-locale="toggleLocale" @toggle-theme="toggleTheme" />
+            <div v-else-if="portfolio"
+                class="relative mx-auto flex min-h-[100dvh] w-full max-w-6xl flex-col px-4 pb-10 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+                <PortfolioNavbar :active-section="activeSection" :is-dark="isDark" :locale="locale"
+                    :nav-items="portfolio.nav" :portfolio="portfolio" :resume-url="portfolio.links.resume"
+                    :theme-styles="themeStyles" :is-locale-switching="isLocaleSwitching"
+                    :shortcut-label="shortcutLabel" @toggle-locale="toggleLocale" @toggle-theme="toggleTheme"
+                    @open-palette="isPaletteOpen = true" />
 
-            <HeroSection :github-url="portfolio.links.github" :hero="portfolio.hero"
-                :linkedin-url="portfolio.links.linkedin" :profile="portfolio.profile" :skills="portfolio.skills"
-                :theme-styles="themeStyles" :ui="portfolio.ui" />
+                <HeroSection :github-url="portfolio.links.github" :hero="portfolio.hero"
+                    :highlights="portfolio.highlights" :linkedin-url="portfolio.links.linkedin"
+                    :profile="portfolio.profile" :skills="portfolio.skills" :theme-styles="themeStyles"
+                    :ui="portfolio.ui" />
 
-            <ExperienceSection :experience="portfolio.experience" :section="portfolio.sections.experience"
-                :theme-styles="themeStyles" />
+                <ExperienceSection :experience="portfolio.experience" :section="portfolio.sections.experience"
+                    :theme-styles="themeStyles" />
 
-            <ProjectsSection :projects="portfolio.projects" :section="portfolio.sections.work"
-                :theme-styles="themeStyles" />
+                <ProjectsSection :projects="portfolio.projects" :section="portfolio.sections.work"
+                    :theme-styles="themeStyles" />
 
-            <TestimonialsSection :recommendation="portfolio.recommendation"
-                :section="portfolio.sections.recommendations" :theme-styles="themeStyles" />
+                <TestimonialsSection :recommendation="portfolio.recommendation"
+                    :section="portfolio.sections.recommendations" :theme-styles="themeStyles" />
 
-            <ContactSection :email-address="portfolio.links.email" :resume-url="portfolio.links.resume"
-                :section="portfolio.sections.contact" :theme-styles="themeStyles" />
+                <ContactSection :email-address="portfolio.links.email" :resume-url="portfolio.links.resume"
+                    :section="portfolio.sections.contact" :theme-styles="themeStyles" :ui="portfolio.ui"
+                    @copy-email="copyEmail(false)" />
 
-            <PortfolioFooter :left-text="portfolio.footer.left" :right-text="footerRightText"
-                :theme-styles="themeStyles" />
-        </div>
-    </main>
+                <PortfolioFooter :left-text="portfolio.footer.left" :palette-hint="portfolio.ui.paletteHint"
+                    :shortcut-label="shortcutLabel" :theme-styles="themeStyles" @open-palette="isPaletteOpen = true" />
+            </div>
+
+            <ClientOnly>
+                <CommandPalette v-if="portfolio" v-model:open="isPaletteOpen" :is-dark="isDark"
+                    :links="portfolio.links" :locale="locale" :nav-items="portfolio.nav"
+                    :strings="portfolio.palette" :theme-styles="themeStyles" @copy-email="copyEmail(true)"
+                    @navigate="scrollTo" @toggle-locale="toggleLocale" @toggle-theme="toggleTheme()" />
+
+                <AnimatePresence>
+                    <motion.p v-if="toastMessage" key="toast" role="status" :class="themeStyles.glassStrong"
+                        class="glass fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-medium backdrop-blur-2xl"
+                        :initial="{ opacity: 0, y: 16, scale: 0.96 }" :animate="{ opacity: 1, y: 0, scale: 1 }"
+                        :exit="{ opacity: 0, y: 8, scale: 0.98 }" :transition="{ type: 'spring', stiffness: 420, damping: 32 }">
+                        {{ toastMessage }}
+                    </motion.p>
+                </AnimatePresence>
+            </ClientOnly>
+        </main>
+    </MotionConfig>
 </template>
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { AnimatePresence, MotionConfig, motion } from 'motion-v'
 import {
     DEFAULT_LOCALE,
     LOCALE_META,
@@ -47,6 +68,7 @@ import {
     isSupportedLocale,
     localePath,
 } from '~/constants/locales'
+import CommandPalette from '~/components/portfolio/CommandPalette.vue'
 import ContactSection from '~/components/portfolio/ContactSection.vue'
 import ExperienceSection from '~/components/portfolio/ExperienceSection.vue'
 import HeroSection from '~/components/portfolio/HeroSection.vue'
@@ -84,8 +106,6 @@ const { data: portfolio, pending } = await useAsyncData(
 const locale = computed(() => portfolio.value?.locale ?? routeLocale)
 const isRtl = computed(() => locale.value === 'ar')
 
-const footerRightText = ''
-
 const siteBaseUrl = `${runtimeConfig.public.siteUrl.replace(/\/$/, '')}${runtimeConfig.app.baseURL.replace(/\/$/, '')}`
 const absoluteLocaleUrl = (code) => `${siteBaseUrl}${localePath(code)}`
 
@@ -96,38 +116,39 @@ const activeSection = ref('top')
 let sectionObserver
 
 const isDark = computed(() => theme.value === 'dark')
-const themeStyles = computed(() => ({
-    page: isDark.value ? 'bg-[#10211b] text-[#f3f0e7]' : 'bg-[#f3f0e7] text-[#14221d]',
-    panel: isDark.value ? 'border-[#9bc9ae]/30 bg-[#17372b]' : 'border-[#14221d]/20 bg-[#e7e2d6]',
-    panelSoft: isDark.value ? 'border-[#9bc9ae]/25 bg-[#17372b]' : 'border-[#14221d]/10 bg-[#ebe7dc]',
-    card: isDark.value ? 'border-[#9bc9ae]/25 bg-[#0d1915]' : 'border-[#14221d]/15 bg-[#f8f5ec]',
-    textMuted: isDark.value ? 'text-[#c3d8c8]' : 'text-[#4a5b50]',
-    accentText: isDark.value ? 'text-[#9bc9ae]' : 'text-[#176b4d]',
-    accentBg: isDark.value ? 'bg-[#9bc9ae]' : 'bg-[#176b4d]',
-    accentBorder: isDark.value ? 'border-[#9bc9ae]/50' : 'border-[#176b4d]/35',
-    brandMark: isDark.value ? 'bg-[#9bc9ae] text-[#10211b]' : 'bg-[#176b4d] text-[#f3f0e7]',
-    navLink: isDark.value
-        ? 'text-[#c3d8c8] hover:bg-[#9bc9ae]/15 hover:text-[#f3f0e7]'
-        : 'text-[#4a5b50] hover:bg-[#176b4d] hover:text-[#f3f0e7]',
-    navLinkActive: isDark.value ? 'bg-[#9bc9ae] text-[#10211b]' : 'bg-[#14221d] text-[#f3f0e7]',
-    primaryButton: isDark.value
-        ? 'bg-[#9bc9ae] text-[#10211b] hover:bg-[#b5ddc2]'
-        : 'bg-[#176b4d] text-[#f3f0e7] hover:bg-[#0f563c]',
-    secondaryButton: isDark.value
-        ? 'bg-[#17372b] text-[#f3f0e7] hover:bg-[#1d4838]'
-        : 'bg-[#f8f5ec] text-[#14221d] hover:bg-[#e7e2d6]',
-    chip: isDark.value ? 'border-[#9bc9ae]/30 bg-[#17372b] text-[#c3d8c8]' : 'border-[#14221d]/15 bg-[#e7e2d6] text-[#30463a]',
-    input: isDark.value
-        ? 'border-[#9bc9ae]/30 bg-[#0d1915] text-[#f3f0e7] placeholder:text-[#8daa98]'
-        : 'border-[#14221d]/20 bg-[#f8f5ec] text-[#14221d] placeholder:text-[#6a7a70]',
-    pill: isDark.value ? 'border-[#9bc9ae]/30 bg-[#17372b] text-[#c3d8c8]' : 'border-[#14221d]/15 bg-[#f8f5ec] text-[#30463a]',
-    avatar: isDark.value ? 'bg-[#9bc9ae] text-[#10211b]' : 'bg-[#176b4d] text-[#f3f0e7]',
-    backgroundOverlay: isDark.value
-        ? 'bg-[linear-gradient(135deg,rgba(155,201,174,0.07)_1px,transparent_1px),linear-gradient(rgba(155,201,174,0.05)_1px,transparent_1px)] bg-[size:48px_48px]'
-        : 'bg-[linear-gradient(135deg,rgba(20,34,29,0.05)_1px,transparent_1px),linear-gradient(rgba(20,34,29,0.04)_1px,transparent_1px)] bg-[size:48px_48px]',
-    heroGlow: isDark.value ? 'bg-[#176b4d]/20' : 'bg-[#176b4d]/10',
-    footerBorder: isDark.value ? 'border-[#9bc9ae]/30' : 'border-[#14221d]/20',
-}))
+// One cool-neutral palette with a single emerald accent. Every token carries both
+// themes through Tailwind's `dark:` variant, so the server-rendered HTML is correct
+// for either theme and the inline head script (nuxt.config.js) picks one before paint.
+const themeStyles = {
+    page: 'bg-[#f5f5f7] text-[#1d1d1f] dark:bg-black dark:text-[#f5f5f7]',
+    text: 'text-[#1d1d1f] dark:text-[#f5f5f7]',
+    surface: 'bg-white ring-1 ring-inset ring-black/[0.05] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.04)] dark:bg-[#111113] dark:ring-white/[0.07] dark:shadow-none',
+    card: 'bg-[#f5f5f7] ring-1 ring-inset ring-black/[0.04] dark:bg-black/30 dark:ring-white/[0.06]',
+    glass: 'bg-white/70 ring-1 ring-inset ring-black/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_8px_32px_rgba(0,0,0,0.08)] dark:bg-[#1c1c1e]/70 dark:ring-white/[0.08] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_32px_rgba(0,0,0,0.45)]',
+    glassStrong: 'bg-white/85 ring-1 ring-inset ring-black/[0.06] shadow-[0_32px_80px_rgba(0,0,0,0.18)] dark:bg-[#1c1c1e]/85 dark:ring-white/[0.1] dark:shadow-[0_32px_80px_rgba(0,0,0,0.6)]',
+    scrim: 'bg-black/20 dark:bg-black/60',
+    textMuted: 'text-[#6e6e73] dark:text-[#a1a1a6]',
+    accentText: 'text-[#0b7a55] dark:text-[#6fd6a6]',
+    accentBg: 'bg-[#0b7a55] dark:bg-[#6fd6a6]',
+    accentSoft: 'bg-[#0b7a55]/[0.08] text-[#0b7a55] dark:bg-[#6fd6a6]/10 dark:text-[#6fd6a6]',
+    gradientText: 'from-[#0b7a55] via-[#2a9d74] to-[#1d1d1f] dark:from-[#6fd6a6] dark:via-[#b6ecd3] dark:to-[#f5f5f7]',
+    primaryButton: 'bg-[#0b7a55] text-white hover:bg-[#09684a] dark:bg-[#6fd6a6] dark:text-[#04130c] dark:hover:bg-[#8fe3bd]',
+    secondaryButton: 'bg-black/[0.05] text-[#1d1d1f] hover:bg-black/[0.09] dark:bg-white/[0.08] dark:text-[#f5f5f7] dark:hover:bg-white/[0.14]',
+    focusRing: 'focus-visible:ring-[#0b7a55]/60 focus-visible:ring-offset-[#f5f5f7] dark:focus-visible:ring-[#6fd6a6]/70 dark:focus-visible:ring-offset-black',
+    navLink: 'text-[#6e6e73] hover:text-[#1d1d1f] dark:text-[#a1a1a6] dark:hover:text-[#f5f5f7]',
+    navActive: 'bg-black/[0.07] dark:bg-white/[0.12]',
+    chip: 'bg-black/[0.045] text-[#424245] dark:bg-white/[0.07] dark:text-[#c7c7cc]',
+    input: 'bg-white text-[#1d1d1f] ring-1 ring-inset ring-black/[0.08] placeholder:text-[#86868b] focus:ring-[#0b7a55]/50 dark:bg-[#111113] dark:text-[#f5f5f7] dark:ring-white/[0.1] dark:placeholder:text-[#8e8e93] dark:focus:ring-[#6fd6a6]/60',
+    placeholder: 'placeholder:text-[#86868b] dark:placeholder:text-[#8e8e93]',
+    divider: 'border-black/[0.08] dark:border-white/[0.08]',
+    paletteActive: 'bg-black/[0.05] dark:bg-white/[0.08]',
+    rail: 'bg-black/[0.08] dark:bg-white/[0.1]',
+    dot: 'border-[#0b7a55] bg-[#f5f5f7] dark:border-[#6fd6a6] dark:bg-black',
+    // Theme-dependent values used inside inline styles come from CSS variables (assets/css/main.css).
+    spotlight: 'var(--spotlight)',
+    backdrop: 'bg-[radial-gradient(60%_50%_at_50%_0%,rgba(11,122,85,0.08),transparent_70%)] dark:bg-[radial-gradient(60%_50%_at_50%_0%,rgba(111,214,166,0.12),transparent_70%)]',
+    contactGlow: 'bg-[radial-gradient(80%_70%_at_0%_0%,rgba(11,122,85,0.08),transparent_60%)] dark:bg-[radial-gradient(80%_70%_at_0%_0%,rgba(111,214,166,0.14),transparent_60%)]',
+}
 
 watch(
     portfolio,
@@ -162,14 +183,6 @@ watch(
                     href: absoluteLocaleUrl(code),
                 })),
                 { rel: 'alternate', hreflang: 'x-default', href: absoluteLocaleUrl(DEFAULT_LOCALE) },
-                ...(content.locale === 'ar'
-                    ? [
-                        {
-                            rel: 'stylesheet',
-                            href: 'https://db.onlinewebfonts.com/c/b58d9f69d019fcca259c3fe3424aef9e?family=Montserrat-Arabic',
-                        },
-                    ]
-                    : []),
             ],
             bodyAttrs: {
                 class: content.locale === 'ar' ? 'font-arabic' : '',
@@ -194,8 +207,66 @@ const applyTheme = (nextTheme) => {
     }
 }
 
-const toggleTheme = () => {
-    applyTheme(isDark.value ? 'light' : 'dark')
+// Grows the new theme as a circle from the toggle where the browser supports View Transitions.
+const toggleTheme = (origin) => {
+    const nextTheme = isDark.value ? 'light' : 'dark'
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (!document.startViewTransition || prefersReducedMotion) {
+        applyTheme(nextTheme)
+        return
+    }
+
+    const x = origin?.x ?? window.innerWidth / 2
+    const y = origin?.y ?? 0
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+    const root = document.documentElement
+
+    root.classList.add('theme-transition')
+    const transition = document.startViewTransition(async () => {
+        applyTheme(nextTheme)
+        await nextTick()
+    })
+
+    transition.ready.then(() => {
+        root.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+            { duration: 600, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', pseudoElement: '::view-transition-new(root)' },
+        )
+    })
+    transition.finished.finally(() => root.classList.remove('theme-transition'))
+}
+
+const isPaletteOpen = ref(false)
+const shortcutLabel = ref('⌘K')
+const toastMessage = ref('')
+let toastTimer
+const { scrollTo } = useSmoothScroll()
+
+const showToast = (message) => {
+    toastMessage.value = message
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => {
+        toastMessage.value = ''
+    }, 2000)
+}
+
+const copyEmail = async (withToast) => {
+    try {
+        await navigator.clipboard.writeText(portfolio.value.links.email)
+        if (withToast) {
+            showToast(portfolio.value.ui.copied)
+        }
+    } catch (error) {
+        console.error('Failed to copy the email address.', error)
+    }
+}
+
+const onGlobalKeydown = (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        isPaletteOpen.value = !isPaletteOpen.value
+    }
 }
 
 const toggleLocale = async () => {
@@ -264,9 +335,8 @@ const setupSectionObserver = () => {
 }
 
 onMounted(() => {
-    const storedTheme = localStorage.getItem('hussein-portfolio-theme')
-    const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-    applyTheme(storedTheme ?? preferredTheme)
+    // The head script in nuxt.config.js has already applied the theme before first paint.
+    theme.value = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
 
     restorePreferredLocale()
 
@@ -275,6 +345,10 @@ onMounted(() => {
     }
 
     setupSectionObserver()
+
+    const platform = navigator.userAgentData?.platform ?? navigator.platform ?? ''
+    shortcutLabel.value = /mac|iphone|ipad/i.test(platform) ? '⌘K' : 'Ctrl K'
+    window.addEventListener('keydown', onGlobalKeydown)
 })
 
 watch(portfolio, (content) => {
@@ -285,14 +359,10 @@ watch(portfolio, (content) => {
 
 onBeforeUnmount(() => {
     sectionObserver?.disconnect()
+    clearTimeout(toastTimer)
+    window.removeEventListener('keydown', onGlobalKeydown)
 })
 </script>
-
-<style>
-.font-arabic {
-    font-family: 'Montserrat-Arabic', system-ui, sans-serif;
-}
-</style>
 
 <style scoped>
 @media (prefers-reduced-motion: reduce) {
