@@ -5,7 +5,9 @@
     "title": "Hussein Hany | Full-stack Developer",
     "description": "Hussein Hany is a full-stack developer who builds end-to-end web applications with Vue, Nuxt, and NestJS.",
     "ogTitle": "Hussein Hany | Full-stack Developer",
-    "ogDescription": "Full-stack developer building end-to-end web applications with Vue, Nuxt, NestJS, and Node.js."
+    "ogDescription": "Full-stack developer building end-to-end web applications with Vue, Nuxt, NestJS, and Node.js.",
+    "ogImageAlt": "Hussein Hany, Full-stack Developer: Vue, Nuxt, NestJS and Node.js",
+    "jobTitle": "Full-stack Developer"
   },
   "profile": {
     "name": "Hussein Hany",

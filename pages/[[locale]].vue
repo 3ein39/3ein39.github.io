@@ -159,15 +159,32 @@ watch(
 
         portfolioController.syncPortfolio(content)
 
+        // Share cards live in public/og/ (1200x630, one per locale).
+        const ogImage = `${siteBaseUrl}/og/${content.locale}.png`
+
         useSeoMeta({
             title: content.seo.title,
             description: content.seo.description,
+            author: content.profile.name,
             ogTitle: content.seo.ogTitle,
             ogDescription: content.seo.ogDescription,
             ogType: 'website',
+            ogSiteName: content.profile.name,
             ogUrl: absoluteLocaleUrl(content.locale),
             ogLocale: LOCALE_META[content.locale]?.ogLocale,
+            ogLocaleAlternate: SUPPORTED_LOCALES
+                .filter((code) => code !== content.locale)
+                .map((code) => LOCALE_META[code].ogLocale),
+            ogImage,
+            ogImageType: 'image/png',
+            ogImageWidth: 1200,
+            ogImageHeight: 630,
+            ogImageAlt: content.seo.ogImageAlt,
             twitterCard: 'summary_large_image',
+            twitterTitle: content.seo.ogTitle,
+            twitterDescription: content.seo.ogDescription,
+            twitterImage: ogImage,
+            twitterImageAlt: content.seo.ogImageAlt,
         })
 
         useHead({
@@ -183,6 +200,28 @@ watch(
                     href: absoluteLocaleUrl(code),
                 })),
                 { rel: 'alternate', hreflang: 'x-default', href: absoluteLocaleUrl(DEFAULT_LOCALE) },
+            ],
+            meta: [
+                // Matches the page background (themeStyles.page) for the browser UI.
+                { name: 'theme-color', content: '#f5f5f7', media: '(prefers-color-scheme: light)' },
+                { name: 'theme-color', content: '#000000', media: '(prefers-color-scheme: dark)' },
+            ],
+            script: [
+                {
+                    key: 'person-jsonld',
+                    type: 'application/ld+json',
+                    innerHTML: JSON.stringify({
+                        '@context': 'https://schema.org',
+                        '@type': 'Person',
+                        name: content.profile.name,
+                        jobTitle: content.seo.jobTitle,
+                        description: content.seo.description,
+                        url: absoluteLocaleUrl(content.locale),
+                        image: content.profile.photoUrl,
+                        email: `mailto:${content.links.email}`,
+                        sameAs: [content.links.github, content.links.linkedin],
+                    }),
+                },
             ],
             bodyAttrs: {
                 class: content.locale === 'ar' ? 'font-arabic' : '',

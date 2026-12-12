@@ -1,9 +1,12 @@
 <template>
-    <PillButton size="sm" :theme-styles="themeStyles" :aria-label="ariaLabel" :disabled="disabled" class="!px-3"
+    <!-- No aria-label: the accessible name starts with the visible text ("EN" / "English"),
+         so voice-control users can say what they see; the sr-only text adds the purpose. -->
+    <PillButton size="sm" :theme-styles="themeStyles" :disabled="disabled" class="!px-3"
         @click="$emit('toggle')">
         <PhTranslate :size="16" weight="bold" aria-hidden="true" />
         <span :lang="nextLocale" class="hidden sm:inline">{{ nextName }}</span>
         <span :lang="nextLocale" class="sm:hidden">{{ nextShort }}</span>
+        <span class="sr-only">, {{ ariaLabel }}</span>
     </PillButton>
 </template>
 

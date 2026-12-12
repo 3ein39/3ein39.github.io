@@ -5,7 +5,9 @@
     "title": "حسين هاني | مطور Full-stack",
     "description": "حسين هاني مطور Full-stack يبني تطبيقات ويب متكاملة باستخدام Vue وNuxt وNestJS.",
     "ogTitle": "حسين هاني | مطور Full-stack",
-    "ogDescription": "مطور Full-stack يبني تطبيقات ويب متكاملة باستخدام Vue وNuxt وNestJS وNode.js."
+    "ogDescription": "مطور Full-stack يبني تطبيقات ويب متكاملة باستخدام Vue وNuxt وNestJS وNode.js.",
+    "ogImageAlt": "حسين هاني، مطور Full-stack: Vue وNuxt وNestJS وNode.js",
+    "jobTitle": "مطور Full-stack"
   },
   "profile": {
     "name": "حسين هاني",
