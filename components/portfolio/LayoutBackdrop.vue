@@ -4,11 +4,8 @@
     </div>
 </template>
 
-<script setup>
-defineProps({
-    glowClass: {
-        type: String,
-        required: true,
-    },
-})
+<script setup lang="ts">
+defineProps<{
+    glowClass: string
+}>()
 </script>

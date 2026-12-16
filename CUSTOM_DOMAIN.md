@@ -42,7 +42,7 @@ LinkedIn, the CV and elsewhere keep working.
 
 ## Site URL in code
 
-`runtimeConfig.public.siteUrl` in `nuxt.config.js`, `public/robots.txt` and
+`runtimeConfig.public.siteUrl` in `nuxt.config.ts`, `public/robots.txt` and
 `public/sitemap.xml` all use `https://husseinhany.dev`. `pages/[[locale]].vue`
 builds the canonical, hreflang, og:url and og:image tags from `siteUrl`.
 
@@ -50,6 +50,6 @@ builds the canonical, hreflang, og:url and og:image tags from `siteUrl`.
 
 Cloudflare Web Analytics (cookie-free) is on for husseinhany.dev. Its automatic
 injection doesn't reach pages served by the Worker, so it is turned off and the
-beacon script is added in `nuxt.config.js` (`app.head.script`) with the site's
+beacon script is added in `nuxt.config.ts` (`app.head.script`) with the site's
 public token. View the numbers in the Cloudflare dashboard under Analytics & Logs
 → Web Analytics.

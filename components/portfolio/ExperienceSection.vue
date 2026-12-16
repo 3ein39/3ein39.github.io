@@ -49,34 +49,27 @@
     </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { motion, useScroll, useSpring, useTransform } from 'motion-v'
 import { PhCheckCircle } from '@phosphor-icons/vue'
 import SectionHeading from './SectionHeading.vue'
+import type { ThemeStyles } from '~/constants/theme'
+import type { Experience, Sections } from '~/types/portfolio'
 
-defineProps({
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-    section: {
-        type: Object,
-        required: true,
-    },
-    experience: {
-        type: Array,
-        required: true,
-    },
-})
+defineProps<{
+    themeStyles: ThemeStyles
+    section: Sections['experience']
+    experience: Experience[]
+}>()
 
-const track = ref(null)
+const track = ref<HTMLElement | null>(null)
 const reducedMotion = ref(false)
 
 const { scrollYProgress } = useScroll({ target: track, offset: ['start 70%', 'end 55%'] })
 const smoothProgress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 })
 // With reduced motion the rail is simply drawn in full.
-const railProgress = useTransform(smoothProgress, (value) => (reducedMotion.value ? 1 : value))
+const railProgress = useTransform(smoothProgress, (value: number) => (reducedMotion.value ? 1 : value))
 
 onMounted(() => {
     reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches

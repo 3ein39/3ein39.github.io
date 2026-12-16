@@ -61,35 +61,24 @@
     </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { PhCheck, PhCopy, PhEnvelopeSimple, PhFileText, PhPaperPlaneTilt } from '@phosphor-icons/vue'
 import PillButton from './PillButton.vue'
+import type { ThemeStyles } from '~/constants/theme'
+import type { Sections, UiCopy } from '~/types/portfolio'
 
-const props = defineProps({
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-    section: {
-        type: Object,
-        required: true,
-    },
-    ui: {
-        type: Object,
-        required: true,
-    },
-    emailAddress: {
-        type: String,
-        required: true,
-    },
-    resumeUrl: {
-        type: String,
-        required: true,
-    },
-})
+const props = defineProps<{
+    themeStyles: ThemeStyles
+    section: Sections['contact']
+    ui: UiCopy
+    emailAddress: string
+    resumeUrl: string
+}>()
 
-const emit = defineEmits(['copy-email'])
+const emit = defineEmits<{
+    'copy-email': []
+}>()
 
 const form = reactive({
     name: '',
@@ -98,7 +87,7 @@ const form = reactive({
 })
 const statusMessage = ref('')
 const copied = ref(false)
-let copiedTimer
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
 
 const inputClass = computed(() => [
     props.themeStyles.input,

@@ -47,26 +47,19 @@
     </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import { PhLinkedinLogo, PhQuotes } from '@phosphor-icons/vue'
 import ProfileInitials from './ProfileInitials.vue'
 import SectionHeading from './SectionHeading.vue'
+import type { ThemeStyles } from '~/constants/theme'
+import type { Recommendation, Sections } from '~/types/portfolio'
 
-const props = defineProps({
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-    section: {
-        type: Object,
-        required: true,
-    },
-    recommendation: {
-        type: Object,
-        required: true,
-    },
-})
+const props = defineProps<{
+    themeStyles: ThemeStyles
+    section: Sections['recommendations']
+    recommendation: Recommendation
+}>()
 
 const leadParagraph = computed(() => props.recommendation.paragraphs[0])
 const otherParagraphs = computed(() => props.recommendation.paragraphs.slice(1))

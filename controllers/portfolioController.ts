@@ -1,33 +1,42 @@
-import { ref, computed } from 'vue'
+import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import {
     DEFAULT_LOCALE,
     LOCALE_META,
     LOCALE_STORAGE_KEY,
     SUPPORTED_LOCALES,
     resolveLocale,
+    type Locale,
+    type LocaleMeta,
 } from '~/constants/locales'
 import { PortfolioService } from '~/services/portfolioService'
+import type { PortfolioContent } from '~/types/portfolio'
 
 export class PortfolioController {
-    constructor(service = new PortfolioService()) {
+    readonly service: PortfolioService
+    readonly locale: Ref<Locale>
+    readonly portfolio: Ref<PortfolioContent | null>
+    readonly isLoading: Ref<boolean>
+    readonly error: Ref<unknown>
+    readonly isRtl: ComputedRef<boolean>
+    readonly localeMeta: ComputedRef<LocaleMeta>
+
+    constructor(service: PortfolioService = new PortfolioService()) {
         this.service = service
-        this.locale = ref(DEFAULT_LOCALE)
-        this.portfolio = ref(null)
+        this.locale = ref<Locale>(DEFAULT_LOCALE)
+        this.portfolio = ref<PortfolioContent | null>(null)
         this.isLoading = ref(false)
-        this.error = ref(null)
+        this.error = ref<unknown>(null)
         this.isRtl = computed(() => this.locale.value === 'ar')
-        this.localeMeta = computed(
-            () => LOCALE_META[this.locale.value] ?? LOCALE_META[DEFAULT_LOCALE],
-        )
+        this.localeMeta = computed(() => LOCALE_META[this.locale.value] ?? LOCALE_META[DEFAULT_LOCALE])
     }
 
-    syncPortfolio(data) {
+    syncPortfolio(data: PortfolioContent | null): void {
         this.portfolio.value = data
         this.locale.value = data?.locale ?? DEFAULT_LOCALE
         this.applyDocumentLocale()
     }
 
-    async load(locale) {
+    async load(locale: unknown): Promise<PortfolioContent> {
         const nextLocale = resolveLocale(locale)
         this.isLoading.value = true
         this.error.value = null
@@ -44,7 +53,7 @@ export class PortfolioController {
         }
     }
 
-    async setLocale(locale) {
+    async setLocale(locale: Locale): Promise<PortfolioContent> {
         if (locale === this.locale.value && this.portfolio.value) {
             return this.portfolio.value
         }
@@ -52,13 +61,13 @@ export class PortfolioController {
         return await this.load(locale)
     }
 
-    async toggleLocale() {
+    async toggleLocale(): Promise<PortfolioContent> {
         const currentIndex = SUPPORTED_LOCALES.indexOf(this.locale.value)
-        const nextLocale = SUPPORTED_LOCALES[(currentIndex + 1) % SUPPORTED_LOCALES.length]
+        const nextLocale = SUPPORTED_LOCALES[(currentIndex + 1) % SUPPORTED_LOCALES.length] ?? DEFAULT_LOCALE
         return await this.setLocale(nextLocale)
     }
 
-    applyDocumentLocale() {
+    applyDocumentLocale(): void {
         if (typeof document === 'undefined' || !this.portfolio.value) {
             return
         }
@@ -68,7 +77,7 @@ export class PortfolioController {
         document.documentElement.dir = dir
     }
 
-    persistLocale(locale, localeCookie) {
+    persistLocale(locale: Locale, localeCookie?: Ref<string | null | undefined>): void {
         if (localeCookie) {
             localeCookie.value = locale
             return

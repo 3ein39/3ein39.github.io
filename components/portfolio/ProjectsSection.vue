@@ -1,6 +1,6 @@
 <template>
     <section id="projects" data-section="projects" class="scroll-mt-28 py-20 sm:py-28">
-        <SectionHeading :description="section.description" :eyebrow="section.eyebrow" :title="section.title"
+        <SectionHeading :eyebrow="section.eyebrow" :title="section.title"
             :theme-styles="themeStyles" />
 
         <div class="grid gap-4 md:grid-cols-2">
@@ -72,27 +72,20 @@
     </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { PhArrowUpRight, PhGithubLogo } from '@phosphor-icons/vue'
 import SectionHeading from './SectionHeading.vue'
+import type { ThemeStyles } from '~/constants/theme'
+import type { Project, Sections } from '~/types/portfolio'
 
-defineProps({
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-    section: {
-        type: Object,
-        required: true,
-    },
-    projects: {
-        type: Array,
-        required: true,
-    },
-})
+defineProps<{
+    themeStyles: ThemeStyles
+    section: Sections['work']
+    projects: Project[]
+}>()
 
-const trackPointer = (event) => {
-    const card = event.currentTarget
+const trackPointer = (event: PointerEvent): void => {
+    const card = event.currentTarget as HTMLElement
     const rect = card.getBoundingClientRect()
     card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
     card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)

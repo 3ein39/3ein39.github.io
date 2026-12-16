@@ -11,23 +11,15 @@
     </div>
 </template>
 
-<script setup>
-defineProps({
-    eyebrow: {
-        type: String,
-        default: '',
-    },
-    title: {
-        type: String,
-        required: true,
-    },
-    description: {
-        type: String,
-        default: '',
-    },
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
+<script setup lang="ts">
+import type { ThemeStyles } from '~/constants/theme'
+withDefaults(defineProps<{
+    eyebrow?: string
+    title: string
+    description?: string
+    themeStyles: ThemeStyles
+}>(), {
+    eyebrow: '',
+    description: '',
 })
 </script>

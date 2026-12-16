@@ -1,8 +1,8 @@
 import { PortfolioController } from '~/controllers/portfolioController'
 
-let controllerInstance
+let controllerInstance: PortfolioController | undefined
 
-export function usePortfolio() {
+export function usePortfolio(): PortfolioController {
     if (!controllerInstance) {
         controllerInstance = new PortfolioController()
     }

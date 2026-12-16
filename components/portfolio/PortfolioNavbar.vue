@@ -43,55 +43,38 @@
     </header>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { motion } from 'motion-v'
 import { PhFileText, PhList } from '@phosphor-icons/vue'
 import LanguageToggle from './LanguageToggle.vue'
 import PillButton from './PillButton.vue'
 import ThemeToggle from './ThemeToggle.vue'
+import type { Locale } from '~/constants/locales'
+import type { ThemeStyles } from '~/constants/theme'
+import type { NavItem, PortfolioContent } from '~/types/portfolio'
 
-const props = defineProps({
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-    portfolio: {
-        type: Object,
-        required: true,
-    },
-    navItems: {
-        type: Array,
-        required: true,
-    },
-    activeSection: {
-        type: String,
-        required: true,
-    },
-    resumeUrl: {
-        type: String,
-        required: true,
-    },
-    isDark: {
-        type: Boolean,
-        required: true,
-    },
-    locale: {
-        type: String,
-        required: true,
-    },
-    isLocaleSwitching: {
-        type: Boolean,
-        default: false,
-    },
-    shortcutLabel: {
-        type: String,
-        default: '⌘K',
-    },
+const props = withDefaults(defineProps<{
+    themeStyles: ThemeStyles
+    portfolio: PortfolioContent
+    navItems: NavItem[]
+    activeSection: string
+    resumeUrl: string
+    isDark: boolean
+    locale: Locale
+    isLocaleSwitching?: boolean
+    shortcutLabel?: string
+}>(), {
+    isLocaleSwitching: false,
+    shortcutLabel: '⌘K',
 })
 
-defineEmits(['toggle-theme', 'toggle-locale', 'open-palette'])
+defineEmits<{
+    'toggle-theme': [origin?: { x: number; y: number }]
+    'toggle-locale': []
+    'open-palette': []
+}>()
 
 const { onAnchorClick } = useSmoothScroll()
 
-const isActive = (sectionId) => sectionId === props.activeSection
+const isActive = (sectionId: string): boolean => sectionId === props.activeSection
 </script>

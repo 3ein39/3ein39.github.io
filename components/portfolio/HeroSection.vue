@@ -82,46 +82,24 @@
     </section>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import { PhArrowDown, PhGithubLogo, PhLinkedinLogo } from '@phosphor-icons/vue'
 import PillButton from './PillButton.vue'
 import StatTile from './StatTile.vue'
+import type { ThemeStyles } from '~/constants/theme'
+import type { Hero, Highlight, Profile, UiCopy } from '~/types/portfolio'
 
-const props = defineProps({
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-    profile: {
-        type: Object,
-        required: true,
-    },
-    hero: {
-        type: Object,
-        required: true,
-    },
-    highlights: {
-        type: Array,
-        required: true,
-    },
-    skills: {
-        type: Array,
-        required: true,
-    },
-    ui: {
-        type: Object,
-        required: true,
-    },
-    linkedinUrl: {
-        type: String,
-        required: true,
-    },
-    githubUrl: {
-        type: String,
-        required: true,
-    },
-})
+const props = defineProps<{
+    themeStyles: ThemeStyles
+    profile: Profile
+    hero: Hero
+    highlights: Highlight[]
+    skills: string[]
+    ui: UiCopy
+    linkedinUrl: string
+    githubUrl: string
+}>()
 
 const { onAnchorClick } = useSmoothScroll()
 

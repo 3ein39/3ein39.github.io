@@ -1,6 +1,6 @@
 // Native smooth scrolling; sections carry `scroll-mt-*` so the fixed header never covers them.
 export function useSmoothScroll() {
-    const scrollTo = (selector) => {
+    const scrollTo = (selector: string): void => {
         if (typeof window === 'undefined') {
             return
         }
@@ -14,7 +14,7 @@ export function useSmoothScroll() {
         target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' })
     }
 
-    const onAnchorClick = (event, selector) => {
+    const onAnchorClick = (event: Event, selector: string): void => {
         event.preventDefault()
         scrollTo(selector)
     }

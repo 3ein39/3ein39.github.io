@@ -10,32 +10,27 @@
     </PillButton>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import { PhTranslate } from '@phosphor-icons/vue'
 import { LOCALE_META, SUPPORTED_LOCALES } from '~/constants/locales'
 import PillButton from './PillButton.vue'
+import type { Locale } from '~/constants/locales'
+import type { ThemeStyles } from '~/constants/theme'
 
-const props = defineProps({
-    locale: {
-        type: String,
-        required: true,
-    },
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-    disabled: {
-        type: Boolean,
-        default: false,
-    },
-    ariaLabel: {
-        type: String,
-        default: 'Switch language',
-    },
+const props = withDefaults(defineProps<{
+    locale: Locale
+    themeStyles: ThemeStyles
+    disabled?: boolean
+    ariaLabel?: string
+}>(), {
+    disabled: false,
+    ariaLabel: 'Switch language',
 })
 
-defineEmits(['toggle'])
+defineEmits<{
+    toggle: []
+}>()
 
 const nextLocale = computed(() => {
     const currentIndex = SUPPORTED_LOCALES.indexOf(props.locale)
