@@ -54,7 +54,8 @@
 
             <div :class="themeStyles.surface" style="--i: 2"
                 class="rise relative aspect-[4/5] overflow-hidden rounded-[32px] sm:aspect-[16/11] lg:col-span-4 lg:aspect-auto lg:min-h-[34rem]">
-                <img v-if="profile.photoUrl" :src="profile.photoUrl" :alt="profile.name" width="900" height="1125"
+                <img v-if="profile.photoUrl" :src="profile.photoUrl" :srcset="photoSrcset" :sizes="PHOTO_SIZES"
+                    :alt="profile.name" width="900" height="1125"
                     class="absolute inset-0 h-full w-full object-cover object-[50%_25%]" fetchpriority="high"
                     loading="eager">
                 <span v-else class="absolute inset-0 grid place-items-center text-7xl font-semibold tracking-tight">
@@ -82,11 +83,12 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { PhArrowDown, PhGithubLogo, PhLinkedinLogo } from '@phosphor-icons/vue'
 import PillButton from './PillButton.vue'
 import StatTile from './StatTile.vue'
 
-defineProps({
+const props = defineProps({
     themeStyles: {
         type: Object,
         required: true,
@@ -122,4 +124,18 @@ defineProps({
 })
 
 const { onAnchorClick } = useSmoothScroll()
+
+// The photo is a Cloudinary URL with a `w_<width>` transform. Offer smaller widths so
+// phones don't download the 900px version for a ~380px slot.
+const PHOTO_WIDTHS = [400, 700, 900]
+// Full width minus page padding below lg; about a third of the 72rem container from lg up.
+const PHOTO_SIZES = '(min-width: 1024px) 380px, calc(100vw - 32px)'
+
+const photoSrcset = computed(() => {
+    const url = props.profile.photoUrl
+    if (!url || !/\/upload\/[^/]*w_\d+/.test(url)) {
+        return undefined
+    }
+    return PHOTO_WIDTHS.map((width) => `${url.replace(/w_\d+/, `w_${width}`)} ${width}w`).join(', ')
+})
 </script>

@@ -2,6 +2,8 @@
 export default {
     // The theme is a class on <html>, set before first paint by the head script in nuxt.config.js.
     darkMode: 'class',
+    // Shared class tokens live in constants/theme.js; the Nuxt module doesn't scan that folder by default.
+    content: ['./constants/**/*.js'],
     theme: {
         extend: {
             fontFamily: {
