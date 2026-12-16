@@ -25,6 +25,15 @@ export default defineNuxtConfig({
           innerHTML: "(function(){try{var t=localStorage.getItem('hussein-portfolio-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}var r=document.documentElement;r.classList.toggle('dark',t==='dark');r.style.colorScheme=t}catch(e){}})()",
           tagPosition: 'head',
         },
+        {
+          // Cloudflare Web Analytics (cookie-free). Cloudflare's automatic
+          // injection doesn't reach pages served by the Worker, so the beacon
+          // is added here. The token is public; it only identifies the site.
+          src: 'https://static.cloudflareinsights.com/beacon.min.js',
+          defer: true,
+          'data-cf-beacon': '{"token": "79e4390916924af8b7367d1c2ac99a1d"}',
+          tagPosition: 'bodyClose',
+        },
       ],
     },
   },
