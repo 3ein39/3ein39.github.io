@@ -210,5 +210,15 @@
     "hintNavigate": "to navigate",
     "hintSelect": "to select",
     "hintClose": "to close"
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "This page doesn't exist.",
+    "message": "The link may be broken, or the page may have moved.",
+    "errorEyebrow": "Error",
+    "errorTitle": "Something went wrong.",
+    "errorMessage": "Try again in a moment, or head back to the homepage.",
+    "home": "Back to homepage",
+    "metaTitle": "Page not found | Hussein Hany"
   }
 }

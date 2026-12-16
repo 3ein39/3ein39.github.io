@@ -1,75 +1,22 @@
-# Nuxt 3 Minimal Starter
+# husseinhany.dev
 
-Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Personal portfolio of Hussein Hany, in English and Arabic: https://husseinhany.dev
 
-## Setup
+Built with Nuxt 3, Vue 3 and Tailwind CSS, generated as a static site and
+served from Cloudflare.
 
-Make sure to install the dependencies:
+## Develop
 
 ```bash
-# npm
-npm install
-
-# pnpm
 pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+pnpm dev        # http://localhost:3000
+pnpm generate   # static build in .output/public
 ```
 
-## Development Server
+Content lives in `server/data/portfolio/en.json` and `ar.json`. Guidelines for
+contributors and coding agents are in `AGENTS.md`.
 
-Start the development server on `http://localhost:3000`:
+## Deploy
 
-```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm run dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm run build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm run preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+Pushing to `main` deploys to Cloudflare through GitHub Actions. Hosting, domain
+and redirect details are in `CUSTOM_DOMAIN.md`.
