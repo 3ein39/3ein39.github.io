@@ -71,8 +71,9 @@
     </Teleport>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import type { Component } from 'vue'
 import { AnimatePresence, motion } from 'motion-v'
 import {
     PhArrowUpRight,
@@ -92,47 +93,35 @@ import {
     PhTranslate,
 } from '@phosphor-icons/vue'
 import { LOCALE_META, SUPPORTED_LOCALES } from '~/constants/locales'
+import type { Locale } from '~/constants/locales'
+import type { ThemeStyles } from '~/constants/theme'
+import type { Links, NavItem, PaletteCopy } from '~/types/portfolio'
 
-const props = defineProps({
-    open: {
-        type: Boolean,
-        required: true,
-    },
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-    strings: {
-        type: Object,
-        required: true,
-    },
-    navItems: {
-        type: Array,
-        required: true,
-    },
-    links: {
-        type: Object,
-        required: true,
-    },
-    isDark: {
-        type: Boolean,
-        required: true,
-    },
-    locale: {
-        type: String,
-        required: true,
-    },
-})
+const props = defineProps<{
+    open: boolean
+    themeStyles: ThemeStyles
+    strings: PaletteCopy
+    navItems: NavItem[]
+    links: Links
+    isDark: boolean
+    locale: Locale
+}>()
 
-const emit = defineEmits(['update:open', 'navigate', 'toggle-theme', 'toggle-locale', 'copy-email'])
+const emit = defineEmits<{
+    'update:open': [value: boolean]
+    navigate: [href: string]
+    'toggle-theme': []
+    'toggle-locale': []
+    'copy-email': []
+}>()
 
-const input = ref(null)
-const list = ref(null)
+const input = ref<HTMLInputElement | null>(null)
+const list = ref<HTMLElement | null>(null)
 const query = ref('')
 const activeIndex = ref(0)
-let returnFocusTo = null
+let returnFocusTo: HTMLElement | null = null
 
-const SECTION_ICONS = {
+const SECTION_ICONS: Record<string, Component> = {
     experience: PhBriefcase,
     projects: PhSquaresFour,
     testimonials: PhQuotes,
@@ -144,8 +133,25 @@ const nextLocale = computed(() => {
     return SUPPORTED_LOCALES[(currentIndex + 1) % SUPPORTED_LOCALES.length]
 })
 
+interface PaletteItem {
+    id: string
+    label: string
+    icon: Component
+    keywords: string
+    lang?: Locale
+    run?: () => void
+    href?: string
+    external?: boolean
+}
+
+interface PaletteGroup {
+    key: string
+    label: string
+    items: PaletteItem[]
+}
+
 // English keywords keep search working the same way in every locale.
-const allGroups = computed(() => [
+const allGroups = computed<PaletteGroup[]>(() => [
     {
         key: 'navigate',
         label: props.strings.groups.navigate,
@@ -215,7 +221,7 @@ watch(query, () => {
     activeIndex.value = 0
 })
 
-watch(() => props.open, async (isOpen) => {
+watch(() => props.open, async (isOpen: boolean) => {
     if (typeof document === 'undefined') {
         return
     }
@@ -223,7 +229,7 @@ watch(() => props.open, async (isOpen) => {
     document.documentElement.style.overflow = isOpen ? 'hidden' : ''
 
     if (isOpen) {
-        returnFocusTo = document.activeElement
+        returnFocusTo = document.activeElement as HTMLElement | null
         query.value = ''
         activeIndex.value = 0
         await nextTick()
@@ -237,7 +243,7 @@ watch(() => props.open, async (isOpen) => {
 
 const close = () => emit('update:open', false)
 
-const run = async (item) => {
+const run = async (item: PaletteItem): Promise<void> => {
     close()
     await nextTick()
 
@@ -259,7 +265,7 @@ const scrollActiveIntoView = () => {
     })
 }
 
-const onKeydown = (event) => {
+const onKeydown = (event: KeyboardEvent): void => {
     const count = flatItems.value.length
 
     if (event.key === 'Escape') {

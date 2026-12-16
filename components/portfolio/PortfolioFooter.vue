@@ -11,30 +11,24 @@
     </footer>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
+import type { ThemeStyles } from '~/constants/theme'
 
-const props = defineProps({
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-    leftText: {
-        type: String,
-        required: true,
-    },
+const props = withDefaults(defineProps<{
+    themeStyles: ThemeStyles
+    leftText: string
     // Contains a `{key}` placeholder for the keyboard shortcut.
-    paletteHint: {
-        type: String,
-        default: '',
-    },
-    shortcutLabel: {
-        type: String,
-        default: '⌘K',
-    },
+    paletteHint?: string
+    shortcutLabel?: string
+}>(), {
+    paletteHint: '',
+    shortcutLabel: '⌘K',
 })
 
-defineEmits(['open-palette'])
+defineEmits<{
+    'open-palette': []
+}>()
 
 const hintParts = computed(() => props.paletteHint.split('{key}'))
 const hintBefore = computed(() => hintParts.value[0] ?? '')

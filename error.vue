@@ -21,32 +21,35 @@
     </main>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import { LOCALE_META, SUPPORTED_LOCALES, localePath, resolveLocale } from '~/constants/locales'
+import type { NuxtError } from '#app'
+import { LOCALE_META, localePath, resolveLocale, type Locale } from '~/constants/locales'
+import type { NotFoundCopy, PortfolioContent } from '~/types/portfolio'
 import { themeStyles } from '~/constants/theme'
 import LayoutBackdrop from '~/components/portfolio/LayoutBackdrop.vue'
 import PillButton from '~/components/portfolio/PillButton.vue'
 import en from '~/server/data/portfolio/en.json'
 import ar from '~/server/data/portfolio/ar.json'
 
-const props = defineProps({
-    error: {
-        type: Object,
-        default: null,
-    },
-})
+const props = defineProps<{
+    error?: NuxtError | null
+}>()
 
-const CONTENT = { en, ar }
+// Only the 404 copy is needed here; `satisfies` keeps it in line with the content type.
+const CONTENT = {
+    en: (en satisfies Pick<PortfolioContent, 'notFound'>).notFound,
+    ar: (ar satisfies Pick<PortfolioContent, 'notFound'>).notFound,
+} satisfies Record<Locale, NotFoundCopy>
 
 // Pick the language from the first path segment: /ar/anything → Arabic, else English.
 const route = useRoute()
 const locale = computed(() => {
     const firstSegment = route.path.split('/').filter(Boolean)[0]
-    return resolveLocale(SUPPORTED_LOCALES.includes(firstSegment) ? firstSegment : undefined)
+    return resolveLocale(firstSegment)
 })
 
-const copy = computed(() => CONTENT[locale.value].notFound)
+const copy = computed(() => CONTENT[locale.value])
 const isNotFound = computed(() => !props.error || Number(props.error.statusCode) === 404)
 const homePath = computed(() => localePath(locale.value))
 

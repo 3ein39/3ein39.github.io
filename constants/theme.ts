@@ -1,6 +1,6 @@
 // One cool-neutral palette with a single emerald accent. Every token carries both
 // themes through Tailwind's `dark:` variant, so the server-rendered HTML is correct
-// for either theme and the inline head script (nuxt.config.js) picks one before paint.
+// for either theme and the inline head script (nuxt.config.ts) picks one before paint.
 export const themeStyles = {
     page: 'bg-[#f5f5f7] text-[#1d1d1f] dark:bg-black dark:text-[#f5f5f7]',
     text: 'text-[#1d1d1f] dark:text-[#f5f5f7]',
@@ -31,3 +31,5 @@ export const themeStyles = {
     backdrop: 'bg-[radial-gradient(60%_50%_at_50%_0%,rgba(11,122,85,0.08),transparent_70%)] dark:bg-[radial-gradient(60%_50%_at_50%_0%,rgba(111,214,166,0.12),transparent_70%)]',
     contactGlow: 'bg-[radial-gradient(80%_70%_at_0%_0%,rgba(11,122,85,0.08),transparent_60%)] dark:bg-[radial-gradient(80%_70%_at_0%_0%,rgba(111,214,166,0.14),transparent_60%)]',
 }
+
+export type ThemeStyles = typeof themeStyles

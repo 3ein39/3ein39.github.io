@@ -6,26 +6,23 @@
     </PillButton>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { PhMoon, PhSun } from '@phosphor-icons/vue'
 import PillButton from './PillButton.vue'
+import type { ThemeStyles } from '~/constants/theme'
 
-defineProps({
-    label: {
-        type: String,
-        required: true,
-    },
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-})
+defineProps<{
+    label: string
+    themeStyles: ThemeStyles
+}>()
 
-const emit = defineEmits(['toggle'])
+const emit = defineEmits<{
+    toggle: [origin: { x: number; y: number }]
+}>()
 
 // Hand the button's centre to the page so the theme transition can grow from it.
-const onClick = (event) => {
-    const rect = event.currentTarget.getBoundingClientRect()
+const onClick = (event: MouseEvent): void => {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
     emit('toggle', { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 })
 }
 </script>

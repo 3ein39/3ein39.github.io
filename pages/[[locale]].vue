@@ -57,7 +57,7 @@
     </MotionConfig>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { AnimatePresence, MotionConfig, motion } from 'motion-v'
 import {
@@ -67,6 +67,8 @@ import {
     SUPPORTED_LOCALES,
     isSupportedLocale,
     localePath,
+    resolveLocale,
+    type Locale,
 } from '~/constants/locales'
 import { themeStyles } from '~/constants/theme'
 import CommandPalette from '~/components/portfolio/CommandPalette.vue'
@@ -97,7 +99,8 @@ const localeCookie = useCookie(LOCALE_STORAGE_KEY, {
     sameSite: 'lax',
 })
 
-const routeLocale = route.params.locale || DEFAULT_LOCALE
+// `validate` above has already rejected unsupported locales.
+const routeLocale: Locale = resolveLocale(route.params.locale)
 
 const { data: portfolio, pending } = await useAsyncData(
     `portfolio-${routeLocale}`,
@@ -108,13 +111,20 @@ const locale = computed(() => portfolio.value?.locale ?? routeLocale)
 const isRtl = computed(() => locale.value === 'ar')
 
 const siteBaseUrl = `${runtimeConfig.public.siteUrl.replace(/\/$/, '')}${runtimeConfig.app.baseURL.replace(/\/$/, '')}`
-const absoluteLocaleUrl = (code) => `${siteBaseUrl}${localePath(code)}`
+const absoluteLocaleUrl = (code: Locale): string => `${siteBaseUrl}${localePath(code)}`
 
 // Shared state so the theme survives the page remount when the locale route changes.
-const theme = useState('portfolio-theme', () => 'dark')
+type Theme = 'light' | 'dark'
+// Where the theme toggle was clicked; the new theme grows as a circle from there.
+interface ThemeOrigin {
+    x: number
+    y: number
+}
+
+const theme = useState<Theme>('portfolio-theme', () => 'dark')
 const isLocaleSwitching = ref(false)
 const activeSection = ref('top')
-let sectionObserver
+let sectionObserver: IntersectionObserver | undefined
 
 const isDark = computed(() => theme.value === 'dark')
 
@@ -199,7 +209,7 @@ watch(
     { immediate: true },
 )
 
-const applyTheme = (nextTheme) => {
+const applyTheme = (nextTheme: Theme): void => {
     theme.value = nextTheme
 
     if (typeof document === 'undefined') {
@@ -215,8 +225,8 @@ const applyTheme = (nextTheme) => {
 }
 
 // Grows the new theme as a circle from the toggle where the browser supports View Transitions.
-const toggleTheme = (origin) => {
-    const nextTheme = isDark.value ? 'light' : 'dark'
+const toggleTheme = (origin?: ThemeOrigin): void => {
+    const nextTheme: Theme = isDark.value ? 'light' : 'dark'
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     if (!document.startViewTransition || prefersReducedMotion) {
@@ -247,10 +257,10 @@ const toggleTheme = (origin) => {
 const isPaletteOpen = ref(false)
 const shortcutLabel = ref('⌘K')
 const toastMessage = ref('')
-let toastTimer
+let toastTimer: ReturnType<typeof setTimeout> | undefined
 const { scrollTo } = useSmoothScroll()
 
-const showToast = (message) => {
+const showToast = (message: string): void => {
     toastMessage.value = message
     clearTimeout(toastTimer)
     toastTimer = setTimeout(() => {
@@ -258,31 +268,36 @@ const showToast = (message) => {
     }, 2000)
 }
 
-const copyEmail = async (withToast) => {
+const copyEmail = async (withToast?: boolean): Promise<void> => {
+    const content = portfolio.value
+    if (!content) {
+        return
+    }
+
     try {
-        await navigator.clipboard.writeText(portfolio.value.links.email)
+        await navigator.clipboard.writeText(content.links.email)
         if (withToast) {
-            showToast(portfolio.value.ui.copied)
+            showToast(content.ui.copied)
         }
     } catch (error) {
         console.error('Failed to copy the email address.', error)
     }
 }
 
-const onGlobalKeydown = (event) => {
+const onGlobalKeydown = (event: KeyboardEvent): void => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         isPaletteOpen.value = !isPaletteOpen.value
     }
 }
 
-const toggleLocale = async () => {
+const toggleLocale = async (): Promise<void> => {
     if (isLocaleSwitching.value) {
         return
     }
 
     const currentIndex = SUPPORTED_LOCALES.indexOf(locale.value)
-    const nextLocale = SUPPORTED_LOCALES[(currentIndex + 1) % SUPPORTED_LOCALES.length]
+    const nextLocale = SUPPORTED_LOCALES[(currentIndex + 1) % SUPPORTED_LOCALES.length] ?? DEFAULT_LOCALE
     const previousLocale = locale.value
     isLocaleSwitching.value = true
 
@@ -301,10 +316,9 @@ const toggleLocale = async () => {
 // Arabic preference on the client. An explicit locale URL (e.g. a shared
 // `/ar/` link) always wins and becomes the saved preference.
 const restorePreferredLocale = () => {
-    const savedLocale = [localeCookie.value, localStorage.getItem(LOCALE_STORAGE_KEY)]
-        .find((value) => isSupportedLocale(value))
-    const browserLocale = navigator.language?.toLowerCase().startsWith('ar') ? 'ar' : undefined
-    const preferredLocale = savedLocale ?? browserLocale ?? DEFAULT_LOCALE
+    const savedLocale = [localeCookie.value, localStorage.getItem(LOCALE_STORAGE_KEY)].find(isSupportedLocale)
+    const browserLocale: Locale | undefined = navigator.language?.toLowerCase().startsWith('ar') ? 'ar' : undefined
+    const preferredLocale: Locale = savedLocale ?? browserLocale ?? DEFAULT_LOCALE
 
     if (routeLocale === DEFAULT_LOCALE && preferredLocale !== DEFAULT_LOCALE) {
         return navigateTo(localePath(preferredLocale), { replace: true })
@@ -313,14 +327,14 @@ const restorePreferredLocale = () => {
     portfolioController.persistLocale(routeLocale, localeCookie)
 }
 
-const setupSectionObserver = () => {
+const setupSectionObserver = (): void => {
     if (typeof document === 'undefined') {
         return
     }
 
     sectionObserver?.disconnect()
 
-    sectionObserver = new IntersectionObserver(
+    const observer = new IntersectionObserver(
         (entries) => {
             const visibleEntry = entries
                 .filter((entry) => entry.isIntersecting)
@@ -337,12 +351,13 @@ const setupSectionObserver = () => {
     )
 
     document.querySelectorAll('[data-section]').forEach((section) => {
-        sectionObserver.observe(section)
+        observer.observe(section)
     })
+    sectionObserver = observer
 }
 
 onMounted(() => {
-    // The head script in nuxt.config.js has already applied the theme before first paint.
+    // The head script in nuxt.config.ts has already applied the theme before first paint.
     theme.value = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
 
     restorePreferredLocale()
@@ -353,7 +368,9 @@ onMounted(() => {
 
     setupSectionObserver()
 
-    const platform = navigator.userAgentData?.platform ?? navigator.platform ?? ''
+    // `userAgentData` (Chromium only) isn't in TypeScript's DOM types yet.
+    const { userAgentData } = navigator as Navigator & { userAgentData?: { platform?: string } }
+    const platform = userAgentData?.platform ?? navigator.platform ?? ''
     shortcutLabel.value = /mac|iphone|ipad/i.test(platform) ? '⌘K' : 'Ctrl K'
     window.addEventListener('keydown', onGlobalKeydown)
 })

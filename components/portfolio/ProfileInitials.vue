@@ -6,30 +6,21 @@
     </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
+import type { ThemeStyles } from '~/constants/theme'
 
-const props = defineProps({
-    initials: {
-        type: String,
-        default: '',
-    },
-    imageUrl: {
-        type: String,
-        default: '',
-    },
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-    label: {
-        type: String,
-        default: '',
-    },
-    size: {
-        type: String,
-        default: 'md',
-    },
+const props = withDefaults(defineProps<{
+    initials?: string
+    imageUrl?: string
+    themeStyles: ThemeStyles
+    label?: string
+    size?: string
+}>(), {
+    initials: '',
+    imageUrl: '',
+    label: '',
+    size: 'md',
 })
 
 const displayInitials = computed(() => props.initials?.trim() || 'HH')

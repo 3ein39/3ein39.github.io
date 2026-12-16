@@ -5,45 +5,32 @@
     </component>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
+import type { ThemeStyles } from '~/constants/theme'
 
-const props = defineProps({
-    themeStyles: {
-        type: Object,
-        required: true,
-    },
-    // primary | secondary | icon
-    variant: {
-        type: String,
-        default: 'secondary',
-    },
-    // sm | md | lg
-    size: {
-        type: String,
-        default: 'md',
-    },
-    href: {
-        type: String,
-        default: '',
-    },
-    external: {
-        type: Boolean,
-        default: false,
-    },
-    type: {
-        type: String,
-        default: 'button',
-    },
+const props = withDefaults(defineProps<{
+    themeStyles: ThemeStyles
+    variant?: 'primary' | 'secondary' | 'icon'
+    size?: 'sm' | 'md' | 'lg'
+    href?: string
+    external?: boolean
+    type?: 'button' | 'submit' | 'reset'
+}>(), {
+    variant: 'secondary',
+    size: 'md',
+    href: '',
+    external: false,
+    type: 'button',
 })
 
-const SIZES = {
+const SIZES: Record<'sm' | 'md' | 'lg', string> = {
     sm: 'h-9 px-4 text-sm',
     md: 'h-11 px-5 text-sm',
     lg: 'h-12 px-6 text-[15px]',
 }
 
-const ICON_SIZES = {
+const ICON_SIZES: Record<'sm' | 'md' | 'lg', string> = {
     sm: 'h-9 w-9',
     md: 'h-11 w-11',
     lg: 'h-12 w-12',
