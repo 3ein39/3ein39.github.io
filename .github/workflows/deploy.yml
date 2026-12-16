@@ -1,6 +1,11 @@
-name: Deploy to GitHub Pages
+name: Deploy
+
+# Every pull request builds the site. Pushes to main also deploy it to
+# Cloudflare (husseinhany.dev) and refresh the redirect page on the old
+# 3ein39.github.io address.
 
 on:
+  pull_request:
   push:
     branches: [main]
 
@@ -9,25 +14,61 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      CF_SEND_TELEMETRY: 'false'
     steps:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 12
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'pnpm'
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm generate
-      - run: touch .output/public/.nojekyll
 
-      - name: Deploy
+      - name: Deploy to Cloudflare
+        if: github.event_name == 'push'
+        run: pnpm exec cf deploy .output/public
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # GitHub Pages serves 404.html for every path it doesn't have, so one
+      # page is enough to forward any old link to the same path on the new domain.
+      - name: Build github.io redirect page
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p redirect
+          cat > redirect/404.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>Moved to husseinhany.dev</title>
+            <link rel="canonical" href="https://husseinhany.dev/">
+            <meta name="robots" content="noindex">
+            <meta http-equiv="refresh" content="0; url=https://husseinhany.dev/">
+            <script>
+              location.replace('https://husseinhany.dev' + location.pathname + location.search + location.hash)
+            </script>
+          </head>
+          <body>
+            <p>This site moved to <a href="https://husseinhany.dev/">husseinhany.dev</a>.</p>
+          </body>
+          </html>
+          EOF
+          cp redirect/404.html redirect/index.html
+          touch redirect/.nojekyll
+
+      - name: Publish github.io redirect page
+        if: github.event_name == 'push'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: .output/public
+          publish_dir: redirect
           enable_jekyll: false
