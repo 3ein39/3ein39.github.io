@@ -139,6 +139,10 @@ export interface UiCopy {
     skillsLabel: string
     highlightsLabel: string
     paletteHint: string
+    // The interactive seed field in the hero.
+    seedCaption: string
+    seedAngle: string
+    seedReset: string
 }
 
 export interface PaletteCopy {
@@ -162,6 +166,19 @@ export interface PaletteCopy {
     hintNavigate: string
     hintSelect: string
     hintClose: string
+}
+
+export interface NotesCopy {
+    title: string
+    description: string
+    latest: string
+    all: string
+    back: string
+    home: string
+    // Contains `{n}`, replaced with the number of minutes.
+    minutes: string
+    empty: string
+    onThisPage: string
 }
 
 export interface NotFoundCopy {
@@ -192,5 +209,6 @@ export interface PortfolioContent {
     footer: { left: string }
     ui: UiCopy
     palette: PaletteCopy
+    notes: NotesCopy
     notFound: NotFoundCopy
 }

@@ -9,8 +9,11 @@ endpoint. Keep generated `.nuxt/` and `.output/` files out of source changes.
 
 ## Architecture
 
-- `pages/[[locale]].vue` is the main page and owns portfolio loading, locale
-  switching, theme switching, SEO metadata, and section observation. It is
+- Read `DESIGN.md` before any visual change: it defines the palette, type,
+  shapes, motion rules and the list of patterns to avoid.
+- `pages/[[locale]]/index.vue` is the main page and owns portfolio loading,
+  locale switching, SEO metadata, and section observation. Theme switching
+  lives in `composables/useTheme.ts`, shared with the notes pages. It is
   prerendered once per locale: English at `/` and Arabic at `/ar/`
   (`localePath()` in `constants/locales.ts`). Switching locale navigates
   between those URLs; `/` redirects to `/ar/` on the client when the saved
@@ -36,12 +39,26 @@ endpoint. Keep generated `.nuxt/` and `.output/` files out of source changes.
   JSON files.
 - `components/portfolio/CommandPalette.vue` is the ⌘K / Ctrl K menu (and the
   mobile menu). Its strings live under `palette` in the locale JSON files.
-- `nuxt.config.ts` configures Tailwind, `motion-v`, self-hosted fonts
-  (`@nuxt/fonts`: Geist, Playpen Sans Arabic), view transitions, SSR/static
-  Nitro output, and prerendered locale routes.
-- `assets/css/main.css` holds the global motion rules: `.rise` (hero entrance),
-  `.reveal` (CSS scroll-driven reveal), the theme view transition, and the
-  reduced-transparency fallback for `.glass` surfaces.
+- Notes (the blog) use Nuxt Content (`content.config.ts`, collection `notes`).
+  A note is `content/notes/en/<slug>.md` and, optionally, its translation at
+  `content/notes/ar/<slug>.md`; they are served at `/notes/<slug>/` and
+  `/ar/notes/<slug>/` by `pages/[[locale]]/notes/`. Markdown can use the
+  components in `components/content/`: `::callout{type="tip|note|warning"}` and
+  interactive explainers such as `::angle-explorer`. Set `draft: true` in the
+  front matter to keep a note off the site. The home page shows the two
+  latest notes (`LatestNotes.vue`).
+- `server/routes/sitemap.xml.ts` builds `sitemap.xml` at generate time from the
+  notes collection, so new notes need no sitemap edit.
+- `nuxt.config.ts` configures Tailwind, `motion-v`, Nuxt Content (Node's
+  built-in SQLite), self-hosted fonts (`@nuxt/fonts`: Space Grotesk, IBM Plex
+  Sans Arabic), view transitions, SSR/static Nitro output, and prerendered
+  routes (`crawlLinks` picks up every note).
+- Colours are CSS variables in `assets/css/main.css` (`--c-*`, light in `:root`,
+  dark in `:root.dark`), exposed as Tailwind colours (`bg-page`, `text-signal`,
+  …) in `tailwind.config.ts`. `main.css` also holds the theme view transition.
+- `components/portfolio/SeedField.vue` is the hero's golden-angle seed field.
+  GSAP is imported on demand only for its reset animation and the notes
+  explainers; keep it out of the initial bundle.
 - `.github/workflows/deploy.yml` builds every pull request and deploys a
   Cloudflare preview, commenting its link on the PR. On pushes to
   `main` it runs `cf deploy .output/public` (settings in `cloudflare.config.ts`)
@@ -86,12 +103,14 @@ are already installed, but pnpm is the canonical package manager because
 - Use Tailwind utility classes and the existing `themeStyles` pattern for
   light/dark styling. Avoid introducing a second styling or state-management
   system without a clear need.
-- The visual language is Apple-inspired: cool neutrals with one emerald
-  accent, rounded tiles, frosted glass header, Geist type. Keep to the
-  `themeStyles` tokens instead of new hex values in components.
-- Motion: prefer CSS (`.reveal`, `.rise`) and use `motion-v` only for what CSS
-  cannot do (scroll-linked values, counters, presence). Every animation must
-  respect `prefers-reduced-motion`. Icons come from `@phosphor-icons/vue`.
+- The visual language is in `DESIGN.md`: a green-black base, cyan for
+  everything clickable and nothing else, pollen for data (numbers, dates),
+  coral for editorial accents, Space Grotesk type. Use the palette's Tailwind
+  colours or `themeStyles` tokens, never new hex values in components.
+- Motion: one orchestrated moment per page instead of reveals on every section.
+  Use CSS where possible, `motion-v` for scroll-linked values and presence, and
+  GSAP (imported on demand) only for interactive explainers. Every animation
+  must respect `prefers-reduced-motion`. Icons come from `@phosphor-icons/vue`.
 - The source is TypeScript (Nuxt's strict config). Components use
   `<script setup lang="ts">` with type-based `defineProps<...>()` and
   `defineEmits<...>()`; type `themeStyles` props as `ThemeStyles` from
@@ -113,5 +132,4 @@ breakpoints. Keep deployment behavior compatible with the static Nitro preset
 
 ## Current Follow-up Areas
 
-See `TODO.md`. The main open item is the Arabic page's mobile performance: the Playpen Sans Arabic font files are
-about 290 KB across four weights, which slows the first paint of `/ar/`.
+See `TODO.md`.

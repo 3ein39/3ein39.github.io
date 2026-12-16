@@ -1,13 +1,28 @@
 /* Global motion and typography rules that Tailwind utilities cannot express. */
 
 :root {
-    --glass-solid: #ffffff;
-    --spotlight: rgba(11, 122, 85, 0.1);
+    /* Light theme. Channels are space-separated RGB so Tailwind can add alpha. See DESIGN.md. */
+    --c-page: 239 244 241;
+    --c-raised: 255 255 255;
+    --c-line: 214 224 218;
+    --c-ink: 7 17 12;
+    --c-muted: 75 94 85;
+    --c-signal: 8 112 127;
+    --c-on-signal: 255 255 255;
+    --c-pollen: 138 90 0;
+    --c-coral: 194 59 43;
 }
 
 :root.dark {
-    --glass-solid: #1c1c1e;
-    --spotlight: rgba(111, 214, 166, 0.14);
+    --c-page: 3 7 5;
+    --c-raised: 10 18 14;
+    --c-line: 23 36 29;
+    --c-ink: 227 237 232;
+    --c-muted: 143 163 154;
+    --c-signal: 34 211 238;
+    --c-on-signal: 3 38 44;
+    --c-pollen: 242 180 65;
+    --c-coral: 255 114 98;
 }
 
 html {
@@ -21,52 +36,6 @@ html[lang='ar'] * {
     letter-spacing: normal !important;
 }
 
-/* Hero entrance: plain CSS so it plays before hydration and never hides SSR content from crawlers. */
-@media (prefers-reduced-motion: no-preference) {
-    .rise {
-        animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-        animation-delay: calc(var(--i, 0) * 90ms + 60ms);
-    }
-}
-
-@keyframes rise {
-    from {
-        opacity: 0;
-        transform: translateY(24px);
-        filter: blur(8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: none;
-        filter: blur(0);
-    }
-}
-
-/* Scroll-linked reveal: scrubbed by the scroll position, no JavaScript.
-   Browsers without scroll-driven animations simply show the content. */
-@supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-        .reveal {
-            animation: reveal-up linear both;
-            animation-timeline: view();
-            animation-range: entry 0% entry 220px;
-        }
-    }
-}
-
-@keyframes reveal-up {
-    from {
-        opacity: 0;
-        transform: translateY(36px) scale(0.985);
-    }
-
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
 /* Theme switch: a circle grows from the toggle (driven from the page). */
 .theme-transition::view-transition-old(root),
 .theme-transition::view-transition-new(root) {
@@ -76,12 +45,4 @@ html[lang='ar'] * {
 
 .theme-transition * {
     transition: none !important;
-}
-
-/* Frosted surfaces fall back to solid fills when the user asks for less transparency. */
-@media (prefers-reduced-transparency: reduce) {
-    .glass {
-        background-color: var(--glass-solid) !important;
-        backdrop-filter: none !important;
-    }
 }

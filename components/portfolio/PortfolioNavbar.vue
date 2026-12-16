@@ -1,9 +1,8 @@
 <template>
-    <header class="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
-        <div :class="[themeStyles.glass, themeStyles.text]"
-            class="glass mx-auto flex h-14 max-w-5xl items-center gap-2 rounded-full pe-2 ps-5 backdrop-blur-2xl backdrop-saturate-150">
+    <header :class="[themeStyles.bar, themeStyles.text]" class="fixed inset-x-0 top-0 z-50 backdrop-blur">
+        <div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6 lg:px-8">
             <a href="#top" :class="themeStyles.focusRing"
-                class="shrink-0 rounded-full text-[15px] font-semibold tracking-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                class="shrink-0 rounded-md text-[15px] font-semibold tracking-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                 @click="onAnchorClick($event, '#top')">
                 {{ portfolio.profile.name }}
             </a>
@@ -12,10 +11,11 @@
                 <a v-for="item in navItems" :key="item.sectionId" :href="item.href"
                     :aria-current="isActive(item.sectionId) ? 'true' : undefined"
                     :class="[isActive(item.sectionId) ? themeStyles.text : themeStyles.navLink, themeStyles.focusRing]"
-                    class="relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2"
+                    class="relative rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2"
                     @click="onAnchorClick($event, item.href)">
-                    <motion.span v-if="isActive(item.sectionId)" layout-id="nav-active-pill"
-                        :class="themeStyles.navActive" class="absolute inset-0 -z-10 rounded-full"
+                    <!-- The marker slides to the section in view. -->
+                    <motion.span v-if="isActive(item.sectionId)" layout-id="nav-active-marker"
+                        class="absolute inset-x-3.5 -bottom-[17px] h-0.5 bg-signal"
                         :transition="{ type: 'spring', stiffness: 380, damping: 32 }" />
                     {{ item.label }}
                 </a>

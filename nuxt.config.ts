@@ -3,12 +3,16 @@ import { defineNuxtConfig } from 'nuxt/config'
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
-  modules: ['@nuxtjs/tailwindcss', '@nuxt/fonts', 'motion-v/nuxt'],
+  modules: ['@nuxtjs/tailwindcss', '@nuxt/fonts', 'motion-v/nuxt', '@nuxt/content'],
+  content: {
+    // Node's built-in SQLite: no native module to build.
+    experimental: { sqliteConnector: 'native' },
+  },
   css: ['~/assets/css/main.css'],
   fonts: {
     families: [
-      { name: 'Geist', provider: 'google', weights: [400, 500, 600, 700] },
-      { name: 'Playpen Sans Arabic', provider: 'google', weights: [400, 500, 600, 700], subsets: ['arabic', 'latin'] },
+      { name: 'Space Grotesk', provider: 'google', weights: [400, 500, 600] },
+      { name: 'IBM Plex Sans Arabic', provider: 'google', weights: [400, 500, 600], subsets: ['arabic'] },
     ],
   },
   experimental: {
@@ -56,7 +60,9 @@ export default defineNuxtConfig({
     preset: 'static',
     compatibilityDate: '2026-04-30',
     prerender: {
-      routes: ['/', '/ar/', '/api/portfolio/en', '/api/portfolio/ar'],
+      routes: ['/', '/ar/', '/notes/', '/ar/notes/', '/sitemap.xml', '/api/portfolio/en', '/api/portfolio/ar'],
+      // Follows links from the notes index to every note.
+      crawlLinks: true,
     },
   },
 })

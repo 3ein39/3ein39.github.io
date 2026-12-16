@@ -5,12 +5,12 @@
                 class="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh]"
                 :initial="{ opacity: 0 }" :animate="{ opacity: 1 }" :exit="{ opacity: 0 }"
                 :transition="{ duration: 0.18 }">
-                <div :class="themeStyles.scrim" class="absolute inset-0 backdrop-blur-sm" aria-hidden="true"
+                <div :class="themeStyles.scrim" class="absolute inset-0" aria-hidden="true"
                     @click="close" />
 
                 <motion.div role="dialog" aria-modal="true" :aria-label="strings.title"
-                    :class="themeStyles.glassStrong"
-                    class="glass relative w-full max-w-xl overflow-hidden rounded-[24px] backdrop-blur-2xl backdrop-saturate-150"
+                    :class="themeStyles.floating"
+                    class="relative w-full max-w-xl overflow-hidden rounded-xl"
                     :initial="{ opacity: 0, scale: 0.96, y: -12 }" :animate="{ opacity: 1, scale: 1, y: 0 }"
                     :transition="{ type: 'spring', stiffness: 420, damping: 34 }" @keydown="onKeydown">
                     <div :class="themeStyles.divider" class="flex items-center gap-3 border-b px-5">
@@ -35,7 +35,7 @@
                             <li v-for="item in group.items" :id="item.id" :key="item.id" role="option"
                                 :aria-selected="item.id === activeItem?.id"
                                 :class="item.id === activeItem?.id ? themeStyles.paletteActive : ''"
-                                class="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-[15px]"
+                                class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-[15px]"
                                 @click="run(item)" @pointermove="activeIndex = item.index">
                                 <component :is="item.icon" :size="18" weight="bold" aria-hidden="true"
                                     :class="item.id === activeItem?.id ? themeStyles.accentText : themeStyles.textMuted" />

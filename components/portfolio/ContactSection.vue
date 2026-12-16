@@ -1,12 +1,10 @@
 <template>
     <section id="contact" data-section="contact" class="scroll-mt-28 py-20 sm:py-28">
-        <div :class="themeStyles.surface" class="reveal relative isolate overflow-hidden rounded-[40px] px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20">
-            <div aria-hidden="true" :class="themeStyles.contactGlow" class="absolute inset-0 -z-10" />
+        <div :class="themeStyles.surface" class="rounded-[10px] px-6 py-12 sm:px-12 sm:py-14 lg:px-14">
 
             <div class="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
                 <div class="flex flex-col">
-                    <p :class="themeStyles.accentText" class="text-sm font-semibold sm:text-base">{{ section.eyebrow }}</p>
-                    <h2 class="mt-3 text-5xl font-semibold tracking-[-0.045em] sm:text-7xl">{{ section.title }}</h2>
+                    <h2 class="text-5xl font-semibold tracking-[-0.04em] sm:text-6xl">{{ section.title }}</h2>
                     <p :class="themeStyles.textMuted" class="mt-6 max-w-md text-lg leading-relaxed text-pretty">
                         {{ section.intro }}
                     </p>
@@ -18,7 +16,7 @@
                         </PillButton>
                         <PillButton variant="icon" size="lg" :theme-styles="themeStyles"
                             :aria-label="copied ? ui.copied : ui.copyEmail" :title="ui.copyEmail" @click="copyEmail">
-                            <PhCheck v-if="copied" :size="18" weight="bold" :class="themeStyles.accentText" aria-hidden="true" />
+                            <PhCheck v-if="copied" :size="18" weight="bold" :class="themeStyles.dataText" aria-hidden="true" />
                             <PhCopy v-else :size="18" weight="bold" aria-hidden="true" />
                         </PillButton>
                         <PillButton :href="resumeUrl" external size="lg" :theme-styles="themeStyles">
@@ -29,7 +27,7 @@
                     <p class="sr-only" aria-live="polite">{{ copied ? ui.copied : '' }}</p>
                 </div>
 
-                <form :class="themeStyles.card" class="space-y-4 rounded-[28px] p-5 sm:p-7" @submit.prevent="handleSubmit">
+                <form :class="themeStyles.card" class="space-y-4 rounded-[10px] p-5 sm:p-7" @submit.prevent="handleSubmit">
                     <div class="grid gap-4 sm:grid-cols-2">
                         <label class="block">
                             <span class="mb-2 block text-sm font-medium">{{ section.formName }}</span>
@@ -51,7 +49,7 @@
                             {{ section.formSubmit }}
                             <PhPaperPlaneTilt :size="18" weight="bold" class="rtl:-scale-x-100" aria-hidden="true" />
                         </PillButton>
-                        <p v-if="statusMessage" :class="themeStyles.accentText" class="text-sm font-medium" aria-live="polite">
+                        <p v-if="statusMessage" :class="themeStyles.dataText" class="text-sm font-medium" aria-live="polite">
                             {{ statusMessage }}
                         </p>
                     </div>
@@ -91,7 +89,7 @@ let copiedTimer: ReturnType<typeof setTimeout> | undefined
 
 const inputClass = computed(() => [
     props.themeStyles.input,
-    'w-full rounded-2xl px-4 text-[15px] outline-none transition-shadow duration-200 focus:ring-2',
+    'w-full rounded-lg px-4 text-[15px] outline-none transition-shadow duration-200 focus:ring-2',
     'h-12',
 ])
 

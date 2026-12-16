@@ -6,9 +6,14 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Geist', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-                arabic: ['"Playpen Sans Arabic"', 'Geist', 'system-ui', 'sans-serif'],
+                sans: ['"Space Grotesk"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+                arabic: ['"IBM Plex Sans Arabic"', '"Space Grotesk"', 'system-ui', 'sans-serif'],
             },
+            // The palette lives in CSS variables (assets/css/main.css) so one class works in both themes.
+            colors: Object.fromEntries(
+                ['page', 'raised', 'line', 'ink', 'muted', 'signal', 'on-signal', 'pollen', 'coral']
+                    .map((name) => [name, `rgb(var(--c-${name}) / <alpha-value>)`]),
+            ),
         },
     },
 }

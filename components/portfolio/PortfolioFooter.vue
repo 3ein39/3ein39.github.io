@@ -3,7 +3,7 @@
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p>{{ leftText }}</p>
             <button type="button" :class="themeStyles.focusRing"
-                class="hidden w-fit items-center gap-1.5 rounded-full transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 md:inline-flex"
+                class="hidden w-fit items-center gap-1.5 rounded-md transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 md:inline-flex"
                 @click="$emit('open-palette')">
                 {{ hintBefore }}<kbd :class="themeStyles.chip" class="rounded-md px-1.5 py-0.5 font-sans text-xs font-semibold">{{ shortcutLabel }}</kbd>{{ hintAfter }}
             </button>

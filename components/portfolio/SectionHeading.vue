@@ -1,11 +1,10 @@
 <template>
-    <div class="reveal mb-10 max-w-3xl sm:mb-14">
-        <p v-if="eyebrow" :class="themeStyles.accentText" class="text-sm font-semibold sm:text-base">{{ eyebrow }}</p>
-        <h2 class="mt-3 text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-6xl">
+    <div class="mb-10 max-w-3xl sm:mb-12">
+        <h2 class="text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
             {{ title }}
         </h2>
         <p v-if="description" :class="themeStyles.textMuted"
-            class="mt-5 max-w-2xl text-lg leading-relaxed text-pretty">
+            class="mt-4 max-w-[60ch] text-lg leading-relaxed text-pretty">
             {{ description }}
         </p>
     </div>
@@ -14,12 +13,10 @@
 <script setup lang="ts">
 import type { ThemeStyles } from '~/constants/theme'
 withDefaults(defineProps<{
-    eyebrow?: string
     title: string
     description?: string
     themeStyles: ThemeStyles
 }>(), {
-    eyebrow: '',
     description: '',
 })
 </script>
