@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
     <url>
-        <loc>https://3ein39.github.io/</loc>
-        <xhtml:link rel="alternate" hreflang="en" href="https://3ein39.github.io/" />
-        <xhtml:link rel="alternate" hreflang="ar" href="https://3ein39.github.io/ar/" />
-        <xhtml:link rel="alternate" hreflang="x-default" href="https://3ein39.github.io/" />
+        <loc>https://husseinhany.dev/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://husseinhany.dev/" />
+        <xhtml:link rel="alternate" hreflang="ar" href="https://husseinhany.dev/ar/" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://husseinhany.dev/" />
     </url>
     <url>
-        <loc>https://3ein39.github.io/ar/</loc>
-        <xhtml:link rel="alternate" hreflang="en" href="https://3ein39.github.io/" />
-        <xhtml:link rel="alternate" hreflang="ar" href="https://3ein39.github.io/ar/" />
-        <xhtml:link rel="alternate" hreflang="x-default" href="https://3ein39.github.io/" />
+        <loc>https://husseinhany.dev/ar/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://husseinhany.dev/" />
+        <xhtml:link rel="alternate" hreflang="ar" href="https://husseinhany.dev/ar/" />
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://husseinhany.dev/" />
     </url>
 </urlset>

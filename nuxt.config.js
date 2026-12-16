@@ -30,7 +30,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      siteUrl: 'https://3ein39.github.io',
+      siteUrl: 'https://husseinhany.dev',
     },
   },
   ssr: true,
