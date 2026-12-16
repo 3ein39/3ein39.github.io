@@ -5,7 +5,13 @@ static-files-only Cloudflare Worker, `husseinhany-portfolio`, with no server cod
 
 ## How it deploys
 
-- `.github/workflows/deploy.yml` runs `pnpm generate` on every pull request.
+- `.github/workflows/deploy.yml` runs `pnpm generate` on every pull request,
+  deploys it with `cf previews deploy` and comments the preview link on the PR
+  (one comment, updated on each push). Previews live on
+  `<branch>-husseinhany-portfolio.husseinhany.workers.dev`; the plain
+  `husseinhany-portfolio.husseinhany.workers.dev` address is off
+  (`workersDev: false`, `previewUrls: true` in `cloudflare.config.ts`).
+  PRs from forks only build, because they don't get the secrets.
 - On pushes to `main` it also runs `cf deploy .output/public`, which uploads the
   files and applies the settings in `cloudflare.config.ts` (Worker name, both
   custom domains, 404 page, trailing-slash handling).

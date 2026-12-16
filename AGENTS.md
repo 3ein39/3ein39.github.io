@@ -39,7 +39,8 @@ endpoint. Keep generated `.nuxt/` and `.output/` files out of source changes.
 - `assets/css/main.css` holds the global motion rules: `.rise` (hero entrance),
   `.reveal` (CSS scroll-driven reveal), the theme view transition, and the
   reduced-transparency fallback for `.glass` surfaces.
-- `.github/workflows/deploy.yml` builds every pull request. On pushes to
+- `.github/workflows/deploy.yml` builds every pull request and deploys a
+  Cloudflare preview, commenting its link on the PR. On pushes to
   `main` it runs `cf deploy .output/public` (settings in `cloudflare.config.ts`)
   and publishes a redirect page to the `gh-pages` branch so old
   3ein39.github.io links forward to husseinhany.dev. See `CUSTOM_DOMAIN.md`.
