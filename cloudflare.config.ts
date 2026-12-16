@@ -8,6 +8,8 @@ export default defineConfig({
     compatibilityDate: "2026-12-16",
     domains: ["husseinhany.dev", "www.husseinhany.dev"],
     workersDev: false,
+    // Pull requests get preview links on husseinhany.workers.dev (see deploy.yml).
+    previewUrls: true,
     assets: {
       htmlHandling: "auto-trailing-slash",
       notFoundHandling: "404-page",
