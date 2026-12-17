@@ -34,3 +34,22 @@ export const siteContent = (locale: Locale): PortfolioContent =>
 
 // `/` and `/ar/` style prefixes only: the default locale has no prefix.
 export const isValidLocaleParam = (param: unknown): boolean => !param || param === 'ar'
+
+export interface NoteSummary {
+    path: string
+    title: string
+    summary: string
+    date: string
+}
+
+// Every published note in a locale, newest first: the home page's latest notes and the
+// command palette's notes group both read from this.
+export const usePublishedNotes = (locale: Locale) =>
+    useAsyncData(`published-notes-${locale}`, () =>
+        queryCollection('notes')
+            .where('path', 'LIKE', `${notesFolder(locale)}%`)
+            .where('draft', '=', false)
+            .order('date', 'DESC')
+            .select('path', 'title', 'summary', 'date')
+            .all(),
+    )

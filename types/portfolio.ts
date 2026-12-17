@@ -146,6 +146,7 @@ export interface UiCopy {
 }
 
 export interface PaletteCopy {
+    search: string
     title: string
     placeholder: string
     empty: string

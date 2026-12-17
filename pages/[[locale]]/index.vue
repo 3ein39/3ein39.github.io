@@ -28,7 +28,7 @@
                 <TestimonialsSection :recommendation="portfolio.recommendation"
                     :section="portfolio.sections.recommendations" :theme-styles="themeStyles" />
 
-                <LatestNotes :notes="latestNotes ?? []" :locale="locale" :copy="portfolio.notes"
+                <LatestNotes :notes="latestNotes" :locale="locale" :copy="portfolio.notes"
                     :theme-styles="themeStyles" />
 
                 <ContactSection :email-address="portfolio.links.email" :resume-url="portfolio.links.resume"
@@ -42,7 +42,7 @@
             <ClientOnly>
                 <CommandPalette v-if="portfolio" v-model:open="isPaletteOpen" :is-dark="isDark"
                     :links="portfolio.links" :locale="locale" :nav-items="portfolio.nav"
-                    :strings="portfolio.palette" :theme-styles="themeStyles" @copy-email="copyEmail(true)"
+                    :strings="portfolio.palette" :notes="paletteNotes || undefined" :theme-styles="themeStyles" @copy-email="copyEmail(true)"
                     @navigate="scrollTo" @toggle-locale="toggleLocale" @toggle-theme="toggleTheme()" />
 
                 <AnimatePresence>
@@ -110,16 +110,16 @@ const { data: portfolio, pending } = await useAsyncData(
 
 const locale = computed(() => portfolio.value?.locale ?? routeLocale)
 
-// Notes are a secondary section: the home page shows only the two most recent.
-const { data: latestNotes } = await useAsyncData(`latest-notes-${routeLocale}`, () =>
-    queryCollection('notes')
-        .where('path', 'LIKE', `${notesFolder(routeLocale)}%`)
-        .where('draft', '=', false)
-        .order('date', 'DESC')
-        .select('path', 'title', 'summary', 'date')
-        .limit(2)
-        .all(),
-)
+// Notes are a secondary section: the home page shows only the two most recent,
+// and the command palette lists them all.
+const { data: publishedNotes } = await usePublishedNotes(routeLocale)
+const latestNotes = computed(() => publishedNotes.value?.slice(0, 2) ?? [])
+const paletteNotes = computed(() => portfolio.value && {
+    label: portfolio.value.notes.title,
+    allLabel: portfolio.value.notes.all,
+    indexPath: notesIndexPath(routeLocale),
+    items: (publishedNotes.value ?? []).map((note) => ({ title: note.title, summary: note.summary, to: notePath(routeLocale, note.path) })),
+})
 const isRtl = computed(() => locale.value === 'ar')
 
 const siteBaseUrl = `${runtimeConfig.public.siteUrl.replace(/\/$/, '')}${runtimeConfig.app.baseURL.replace(/\/$/, '')}`
@@ -212,8 +212,7 @@ watch(
     { immediate: true },
 )
 
-const isPaletteOpen = ref(false)
-const shortcutLabel = ref('⌘K')
+const { isPaletteOpen, shortcutLabel } = useCommandPalette()
 const toastMessage = ref('')
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 const { scrollTo } = useSmoothScroll()
@@ -239,13 +238,6 @@ const copyEmail = async (withToast?: boolean): Promise<void> => {
         }
     } catch (error) {
         console.error('Failed to copy the email address.', error)
-    }
-}
-
-const onGlobalKeydown = (event: KeyboardEvent): void => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        isPaletteOpen.value = !isPaletteOpen.value
     }
 }
 
@@ -279,7 +271,8 @@ const restorePreferredLocale = () => {
     const preferredLocale: Locale = savedLocale ?? browserLocale ?? DEFAULT_LOCALE
 
     if (routeLocale === DEFAULT_LOCALE && preferredLocale !== DEFAULT_LOCALE) {
-        return navigateTo(localePath(preferredLocale), { replace: true })
+        // Keep the hash, so a link to /#experience still lands on that section.
+        return navigateTo({ path: localePath(preferredLocale), hash: route.hash }, { replace: true })
     }
 
     portfolioController.persistLocale(routeLocale, localeCookie)
@@ -323,11 +316,11 @@ onMounted(() => {
 
     setupSectionObserver()
 
-    // `userAgentData` (Chromium only) isn't in TypeScript's DOM types yet.
-    const { userAgentData } = navigator as Navigator & { userAgentData?: { platform?: string } }
-    const platform = userAgentData?.platform ?? navigator.platform ?? ''
-    shortcutLabel.value = /mac|iphone|ipad/i.test(platform) ? '⌘K' : 'Ctrl K'
-    window.addEventListener('keydown', onGlobalKeydown)
+    // Arriving from another page (a note's command menu) with #section: client-side
+    // navigation doesn't scroll to it on its own.
+    if (route.hash) {
+        nextTick(() => document.getElementById(route.hash.slice(1))?.scrollIntoView())
+    }
 })
 
 watch(portfolio, (content) => {
@@ -339,7 +332,6 @@ watch(portfolio, (content) => {
 onBeforeUnmount(() => {
     sectionObserver?.disconnect()
     clearTimeout(toastTimer)
-    window.removeEventListener('keydown', onGlobalKeydown)
 })
 </script>
 

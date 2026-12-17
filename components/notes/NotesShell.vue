@@ -18,6 +18,8 @@
                     </NuxtLink>
                     <ThemeToggle :label="isDark ? content.palette.themeToLight : content.palette.themeToDark"
                         :theme-styles="themeStyles" @toggle="toggleTheme" />
+                    <PaletteTrigger :label="content.palette.search" :shortcut-label="shortcutLabel"
+                        :theme-styles="themeStyles" @open="isPaletteOpen = true" />
                 </div>
             </div>
             <!-- Reading progress: a CSS scroll-driven animation, so it costs no JavaScript. -->
@@ -32,13 +34,23 @@
             class="mx-auto max-w-6xl border-t px-4 py-8 text-sm sm:px-6 lg:px-8">
             {{ content.footer.left }}
         </footer>
+
+        <ClientOnly>
+            <CommandPalette v-model:open="isPaletteOpen" :is-dark="isDark" :links="content.links" :locale="locale"
+                :nav-items="content.nav" :strings="content.palette" :notes="paletteNotes" :theme-styles="themeStyles"
+                @copy-email="copyEmail" @navigate="goHome" @toggle-locale="navigateTo(alternatePath)"
+                @toggle-theme="toggleTheme()" />
+        </ClientOnly>
     </main>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
+import CommandPalette from '~/components/portfolio/CommandPalette.vue'
+import type { PaletteNotes } from '~/components/portfolio/CommandPalette.vue'
+import PaletteTrigger from '~/components/portfolio/PaletteTrigger.vue'
 import ThemeToggle from '~/components/portfolio/ThemeToggle.vue'
-import { LOCALE_META, SUPPORTED_LOCALES, localePath, type Locale } from '~/constants/locales'
+import { LOCALE_META, LOCALE_STORAGE_KEY, SUPPORTED_LOCALES, localePath, type Locale } from '~/constants/locales'
 import { themeStyles } from '~/constants/theme'
 import type { PortfolioContent } from '~/types/portfolio'
 
@@ -54,6 +66,39 @@ const props = withDefaults(defineProps<{
 
 const otherLocale = computed<Locale>(() => SUPPORTED_LOCALES.find((code) => code !== props.locale) ?? 'en')
 const { isDark, toggleTheme } = useTheme()
+const { isPaletteOpen, shortcutLabel } = useCommandPalette()
+
+// Reading a note in a language counts as choosing it, so the home page won't
+// redirect to the other language afterwards.
+const localeCookie = useCookie(LOCALE_STORAGE_KEY, { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
+onMounted(() => {
+    localeCookie.value = props.locale
+})
+
+const { data: publishedNotes } = await usePublishedNotes(props.locale)
+const paletteNotes = computed<PaletteNotes>(() => ({
+    label: props.content.notes.title,
+    allLabel: props.content.notes.all,
+    indexPath: notesIndexPath(props.locale),
+    items: (publishedNotes.value ?? []).map((note) => ({
+        title: note.title,
+        summary: note.summary,
+        to: notePath(props.locale, note.path),
+    })),
+}))
+
+// Section links in the palette (#experience, …) lead back to that section on the home page.
+const goHome = async (href: string): Promise<void> => {
+    await navigateTo(href === '#top' ? localePath(props.locale) : `${localePath(props.locale)}${href}`)
+}
+
+const copyEmail = async (): Promise<void> => {
+    try {
+        await navigator.clipboard.writeText(props.content.links.email)
+    } catch (error) {
+        console.error('Failed to copy the email address.', error)
+    }
+}
 
 useHead(() => ({
     htmlAttrs: { lang: props.locale, dir: LOCALE_META[props.locale].dir },

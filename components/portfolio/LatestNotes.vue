@@ -29,14 +29,8 @@
 <script setup lang="ts">
 import type { Locale } from '~/constants/locales'
 import type { ThemeStyles } from '~/constants/theme'
+import type { NoteSummary } from '~/composables/useNotes'
 import type { NotesCopy } from '~/types/portfolio'
-
-export interface NoteSummary {
-    path: string
-    title: string
-    summary: string
-    date: string
-}
 
 defineProps<{
     themeStyles: ThemeStyles

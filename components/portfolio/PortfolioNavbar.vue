@@ -19,6 +19,10 @@
                         :transition="{ type: 'spring', stiffness: 380, damping: 32 }" />
                     {{ item.label }}
                 </a>
+                <NuxtLink :to="notesIndexPath(locale)" :class="[themeStyles.navLink, themeStyles.focusRing]"
+                    class="rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2">
+                    {{ portfolio.notes.title }}
+                </NuxtLink>
             </nav>
 
             <div class="ms-auto flex items-center gap-1 md:ms-0">
@@ -33,11 +37,8 @@
                 <ThemeToggle :label="isDark ? portfolio.palette.themeToLight : portfolio.palette.themeToDark"
                     :theme-styles="themeStyles" @toggle="$emit('toggle-theme', $event)" />
 
-                <PillButton size="sm" :theme-styles="themeStyles" :aria-label="portfolio.palette.title"
-                    aria-haspopup="dialog" class="!px-3" @click="$emit('open-palette')">
-                    <PhList :size="18" weight="bold" class="md:hidden" aria-hidden="true" />
-                    <kbd class="hidden font-sans text-xs font-semibold md:inline">{{ shortcutLabel }}</kbd>
-                </PillButton>
+                <PaletteTrigger :label="portfolio.palette.search" :shortcut-label="shortcutLabel"
+                    :theme-styles="themeStyles" @open="$emit('open-palette')" />
             </div>
         </div>
     </header>
@@ -45,8 +46,9 @@
 
 <script setup lang="ts">
 import { motion } from 'motion-v'
-import { PhFileText, PhList } from '@phosphor-icons/vue'
+import { PhFileText } from '@phosphor-icons/vue'
 import LanguageToggle from './LanguageToggle.vue'
+import PaletteTrigger from './PaletteTrigger.vue'
 import PillButton from './PillButton.vue'
 import ThemeToggle from './ThemeToggle.vue'
 import type { Locale } from '~/constants/locales'

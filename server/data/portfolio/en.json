@@ -197,6 +197,7 @@
     "seedReset": "Back to 137.5°"
   },
   "palette": {
+    "search": "Search",
     "title": "Command menu",
     "placeholder": "Type a command or search…",
     "empty": "No results",

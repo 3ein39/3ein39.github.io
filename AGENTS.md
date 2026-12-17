@@ -38,7 +38,10 @@ endpoint. Keep generated `.nuxt/` and `.output/` files out of source changes.
   (`/ar/...` → Arabic) and reads its strings from `notFound` in the locale
   JSON files.
 - `components/portfolio/CommandPalette.vue` is the ⌘K / Ctrl K menu (and the
-  mobile menu). Its strings live under `palette` in the locale JSON files.
+  mobile menu), on the home page and every notes page (`useCommandPalette()`,
+  opened from `PaletteTrigger.vue`). It lists every published note, so notes
+  are searchable from anywhere. Its strings live under `palette` in the locale
+  JSON files.
 - Notes (the blog) use Nuxt Content (`content.config.ts`, collection `notes`).
   A note is `content/notes/en/<slug>.md` and, optionally, its translation at
   `content/notes/ar/<slug>.md`; they are served at `/notes/<slug>/` and

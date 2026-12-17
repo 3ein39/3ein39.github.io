@@ -34,7 +34,7 @@ export default defineNuxtConfig({
       script: [
         {
           // Runs before first paint: apply the saved theme, else the OS preference.
-          // Keep the storage key in sync with applyTheme() in pages/[[locale]].vue.
+          // Keep the storage key in sync with composables/useTheme.ts.
           innerHTML: "(function(){try{var t=localStorage.getItem('hussein-portfolio-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}var r=document.documentElement;r.classList.toggle('dark',t==='dark');r.style.colorScheme=t}catch(e){}})()",
           tagPosition: 'head',
         },

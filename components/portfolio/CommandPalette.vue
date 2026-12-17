@@ -86,6 +86,7 @@ import {
     PhLinkedinLogo,
     PhMagnifyingGlass,
     PhMoon,
+    PhNotePencil,
     PhPaperPlaneTilt,
     PhQuotes,
     PhSquaresFour,
@@ -97,6 +98,14 @@ import type { Locale } from '~/constants/locales'
 import type { ThemeStyles } from '~/constants/theme'
 import type { Links, NavItem, PaletteCopy } from '~/types/portfolio'
 
+// The notes group: a link to all notes plus one entry per note, so typing a word finds an article.
+export interface PaletteNotes {
+    label: string
+    allLabel: string
+    indexPath: string
+    items: { title: string; summary: string; to: string }[]
+}
+
 const props = defineProps<{
     open: boolean
     themeStyles: ThemeStyles
@@ -105,6 +114,7 @@ const props = defineProps<{
     links: Links
     isDark: boolean
     locale: Locale
+    notes?: PaletteNotes
 }>()
 
 const emit = defineEmits<{
@@ -142,6 +152,8 @@ interface PaletteItem {
     run?: () => void
     href?: string
     external?: boolean
+    // An in-site route, opened with the router.
+    to?: string
 }
 
 interface PaletteGroup {
@@ -166,6 +178,22 @@ const allGroups = computed<PaletteGroup[]>(() => [
             })),
         ],
     },
+    ...(props.notes
+        ? [{
+            key: 'notes',
+            label: props.notes.label,
+            items: [
+                { id: 'go-notes', label: props.notes.allLabel, icon: PhNotePencil, keywords: 'notes blog writing articles posts', to: props.notes.indexPath },
+                ...props.notes.items.map((note) => ({
+                    id: `note-${note.to}`,
+                    label: note.title,
+                    icon: PhFileText,
+                    keywords: `note blog article ${note.summary}`,
+                    to: note.to,
+                })),
+            ],
+        }]
+        : []),
     {
         key: 'actions',
         label: props.strings.groups.actions,
@@ -246,6 +274,11 @@ const close = () => emit('update:open', false)
 const run = async (item: PaletteItem): Promise<void> => {
     close()
     await nextTick()
+
+    if (item.to) {
+        await navigateTo(item.to)
+        return
+    }
 
     if (item.href) {
         if (item.external) {
