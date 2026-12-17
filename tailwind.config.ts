@@ -11,7 +11,7 @@ export default {
             },
             // The palette lives in CSS variables (assets/css/main.css) so one class works in both themes.
             colors: Object.fromEntries(
-                ['page', 'raised', 'line', 'ink', 'muted', 'signal', 'on-signal', 'pollen', 'coral']
+                ['page', 'raised', 'line', 'ink', 'muted', 'signal', 'signal-ink', 'on-signal', 'pollen', 'pollen-ink', 'coral', 'coral-ink']
                     .map((name) => [name, `rgb(var(--c-${name}) / <alpha-value>)`]),
             ),
         },

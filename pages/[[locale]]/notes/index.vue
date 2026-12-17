@@ -15,7 +15,7 @@
                         {{ formatNoteDate(note.date, locale) }}
                     </time>
                     <span>
-                        <span class="block text-2xl font-semibold tracking-[-0.02em] text-balance transition-colors group-hover:text-signal">
+                        <span class="block text-2xl font-semibold tracking-[-0.02em] text-balance transition-colors group-hover:text-signal-ink">
                             {{ note.title }}
                         </span>
                         <span :class="themeStyles.textMuted" class="mt-2 block max-w-[62ch] leading-relaxed text-pretty">

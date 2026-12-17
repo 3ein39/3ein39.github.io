@@ -15,7 +15,7 @@
             <div class="flex items-center gap-4">
                 <label :for="inputId" :class="themeStyles.textMuted" class="shrink-0 text-sm">{{ ui.seedAngle }}</label>
                 <input :id="inputId" v-model.number="angle" type="range" min="120" max="150" step="0.1"
-                    class="h-1.5 min-w-0 flex-1 cursor-pointer accent-signal" @input="onInput">
+                    class="h-1.5 min-w-0 flex-1 cursor-pointer accent-signal-ink" @input="onInput">
                 <output :for="inputId" :class="themeStyles.dataText" dir="ltr"
                     class="w-16 shrink-0 text-end text-sm font-medium tabular-nums">{{ angle.toFixed(1) }}°</output>
             </div>

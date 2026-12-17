@@ -28,9 +28,9 @@ withDefaults(defineProps<{
 
 // Tips are cyan, notes pollen, warnings coral (see DESIGN.md).
 const TONES: Record<CalloutType, { text: string; dot: string; ring: string }> = {
-    tip: { text: 'text-signal', dot: 'bg-signal', ring: 'ring-signal/25' },
-    note: { text: 'text-pollen', dot: 'bg-pollen', ring: 'ring-pollen/25' },
-    warning: { text: 'text-coral', dot: 'bg-coral', ring: 'ring-coral/25' },
+    tip: { text: 'text-signal-ink', dot: 'bg-signal', ring: 'ring-signal/25' },
+    note: { text: 'text-pollen-ink', dot: 'bg-pollen', ring: 'ring-pollen/25' },
+    warning: { text: 'text-coral-ink', dot: 'bg-coral', ring: 'ring-coral/25' },
 }
 
 const route = useRoute()

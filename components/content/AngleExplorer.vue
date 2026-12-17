@@ -15,7 +15,7 @@
                 <p class="mt-4 min-h-[3.25rem] text-base font-medium leading-snug">{{ verdict }}</p>
 
                 <input v-model.number="angle" type="range" min="90" max="180" step="0.1" :aria-label="text.slider"
-                    class="mt-4 h-1.5 w-full cursor-pointer accent-signal" @input="stopTween(); draw(angle)">
+                    class="mt-4 h-1.5 w-full cursor-pointer accent-signal-ink" @input="stopTween(); draw(angle)">
 
                 <div class="mt-4 flex flex-wrap gap-2">
                     <button v-for="preset in presets" :key="preset.label" type="button"

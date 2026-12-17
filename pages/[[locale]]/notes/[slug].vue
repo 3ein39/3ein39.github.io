@@ -128,7 +128,7 @@ useHead(() => ({
 
 :deep(.note-body > p a),
 :deep(.note-body li a) {
-    color: rgb(var(--c-signal));
+    color: rgb(var(--c-signal-ink));
     text-decoration: underline;
     text-underline-offset: 4px;
 }
