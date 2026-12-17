@@ -1,5 +1,5 @@
 <template>
-    <li ref="root" :class="themeStyles.surface" class="reveal flex flex-col rounded-[28px] p-6 sm:p-7">
+    <li ref="root" :class="themeStyles.surface" class="flex flex-col rounded-[10px] p-6 sm:p-7">
         <p class="text-5xl font-semibold tracking-[-0.045em] tabular-nums sm:text-6xl">
             <span dir="ltr">{{ stat.prefix }}{{ display }}{{ stat.suffix }}</span>
         </p>

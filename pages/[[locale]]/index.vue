@@ -1,8 +1,6 @@
 <template>
     <MotionConfig reduced-motion="user">
         <main :class="themeStyles.page" class="relative min-h-[100dvh] overflow-x-clip">
-            <LayoutBackdrop :glow-class="themeStyles.backdrop" />
-
             <div v-if="pending && !portfolio"
                 class="relative mx-auto flex min-h-[100dvh] w-full max-w-6xl items-center justify-center px-4">
                 <p :class="themeStyles.textMuted" class="text-sm">Loading…</p>
@@ -30,6 +28,9 @@
                 <TestimonialsSection :recommendation="portfolio.recommendation"
                     :section="portfolio.sections.recommendations" :theme-styles="themeStyles" />
 
+                <LatestNotes :notes="latestNotes" :locale="locale" :copy="portfolio.notes"
+                    :theme-styles="themeStyles" />
+
                 <ContactSection :email-address="portfolio.links.email" :resume-url="portfolio.links.resume"
                     :section="portfolio.sections.contact" :theme-styles="themeStyles" :ui="portfolio.ui"
                     @copy-email="copyEmail(false)" />
@@ -41,12 +42,12 @@
             <ClientOnly>
                 <CommandPalette v-if="portfolio" v-model:open="isPaletteOpen" :is-dark="isDark"
                     :links="portfolio.links" :locale="locale" :nav-items="portfolio.nav"
-                    :strings="portfolio.palette" :theme-styles="themeStyles" @copy-email="copyEmail(true)"
+                    :strings="portfolio.palette" :notes="paletteNotes || undefined" :theme-styles="themeStyles" @copy-email="copyEmail(true)"
                     @navigate="scrollTo" @toggle-locale="toggleLocale" @toggle-theme="toggleTheme()" />
 
                 <AnimatePresence>
-                    <motion.p v-if="toastMessage" key="toast" role="status" :class="themeStyles.glassStrong"
-                        class="glass fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-medium backdrop-blur-2xl"
+                    <motion.p v-if="toastMessage" key="toast" role="status" :class="themeStyles.floating"
+                        class="fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 rounded-lg px-5 py-2.5 text-sm font-medium"
                         :initial="{ opacity: 0, y: 16, scale: 0.96 }" :animate="{ opacity: 1, y: 0, scale: 1 }"
                         :exit="{ opacity: 0, y: 8, scale: 0.98 }" :transition="{ type: 'spring', stiffness: 420, damping: 32 }">
                         {{ toastMessage }}
@@ -75,7 +76,7 @@ import CommandPalette from '~/components/portfolio/CommandPalette.vue'
 import ContactSection from '~/components/portfolio/ContactSection.vue'
 import ExperienceSection from '~/components/portfolio/ExperienceSection.vue'
 import HeroSection from '~/components/portfolio/HeroSection.vue'
-import LayoutBackdrop from '~/components/portfolio/LayoutBackdrop.vue'
+import LatestNotes from '~/components/portfolio/LatestNotes.vue'
 import PortfolioFooter from '~/components/portfolio/PortfolioFooter.vue'
 import PortfolioNavbar from '~/components/portfolio/PortfolioNavbar.vue'
 import ProjectsSection from '~/components/portfolio/ProjectsSection.vue'
@@ -108,25 +109,27 @@ const { data: portfolio, pending } = await useAsyncData(
 )
 
 const locale = computed(() => portfolio.value?.locale ?? routeLocale)
+
+// Notes are a secondary section: the home page shows only the two most recent,
+// and the command palette lists them all.
+const { data: publishedNotes } = await usePublishedNotes(routeLocale)
+const latestNotes = computed(() => publishedNotes.value?.slice(0, 2) ?? [])
+const paletteNotes = computed(() => portfolio.value && {
+    label: portfolio.value.notes.title,
+    allLabel: portfolio.value.notes.all,
+    indexPath: notesIndexPath(routeLocale),
+    items: (publishedNotes.value ?? []).map((note) => ({ title: note.title, summary: note.summary, to: notePath(routeLocale, note.path) })),
+})
 const isRtl = computed(() => locale.value === 'ar')
 
 const siteBaseUrl = `${runtimeConfig.public.siteUrl.replace(/\/$/, '')}${runtimeConfig.app.baseURL.replace(/\/$/, '')}`
 const absoluteLocaleUrl = (code: Locale): string => `${siteBaseUrl}${localePath(code)}`
 
-// Shared state so the theme survives the page remount when the locale route changes.
-type Theme = 'light' | 'dark'
-// Where the theme toggle was clicked; the new theme grows as a circle from there.
-interface ThemeOrigin {
-    x: number
-    y: number
-}
-
-const theme = useState<Theme>('portfolio-theme', () => 'dark')
+const { isDark, toggleTheme } = useTheme()
 const isLocaleSwitching = ref(false)
 const activeSection = ref('top')
 let sectionObserver: IntersectionObserver | undefined
 
-const isDark = computed(() => theme.value === 'dark')
 
 watch(
     portfolio,
@@ -181,8 +184,8 @@ watch(
             ],
             meta: [
                 // Matches the page background (themeStyles.page) for the browser UI.
-                { name: 'theme-color', content: '#f5f5f7', media: '(prefers-color-scheme: light)' },
-                { name: 'theme-color', content: '#000000', media: '(prefers-color-scheme: dark)' },
+                { name: 'theme-color', content: '#eff4f1', media: '(prefers-color-scheme: light)' },
+                { name: 'theme-color', content: '#030705', media: '(prefers-color-scheme: dark)' },
             ],
             script: [
                 {
@@ -209,53 +212,7 @@ watch(
     { immediate: true },
 )
 
-const applyTheme = (nextTheme: Theme): void => {
-    theme.value = nextTheme
-
-    if (typeof document === 'undefined') {
-        return
-    }
-
-    document.documentElement.style.colorScheme = nextTheme
-    document.documentElement.classList.toggle('dark', nextTheme === 'dark')
-
-    if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('hussein-portfolio-theme', nextTheme)
-    }
-}
-
-// Grows the new theme as a circle from the toggle where the browser supports View Transitions.
-const toggleTheme = (origin?: ThemeOrigin): void => {
-    const nextTheme: Theme = isDark.value ? 'light' : 'dark'
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (!document.startViewTransition || prefersReducedMotion) {
-        applyTheme(nextTheme)
-        return
-    }
-
-    const x = origin?.x ?? window.innerWidth / 2
-    const y = origin?.y ?? 0
-    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
-    const root = document.documentElement
-
-    root.classList.add('theme-transition')
-    const transition = document.startViewTransition(async () => {
-        applyTheme(nextTheme)
-        await nextTick()
-    })
-
-    transition.ready.then(() => {
-        root.animate(
-            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-            { duration: 600, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', pseudoElement: '::view-transition-new(root)' },
-        )
-    })
-    transition.finished.finally(() => root.classList.remove('theme-transition'))
-}
-
-const isPaletteOpen = ref(false)
-const shortcutLabel = ref('⌘K')
+const { isPaletteOpen, shortcutLabel } = useCommandPalette()
 const toastMessage = ref('')
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 const { scrollTo } = useSmoothScroll()
@@ -281,13 +238,6 @@ const copyEmail = async (withToast?: boolean): Promise<void> => {
         }
     } catch (error) {
         console.error('Failed to copy the email address.', error)
-    }
-}
-
-const onGlobalKeydown = (event: KeyboardEvent): void => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        isPaletteOpen.value = !isPaletteOpen.value
     }
 }
 
@@ -321,7 +271,8 @@ const restorePreferredLocale = () => {
     const preferredLocale: Locale = savedLocale ?? browserLocale ?? DEFAULT_LOCALE
 
     if (routeLocale === DEFAULT_LOCALE && preferredLocale !== DEFAULT_LOCALE) {
-        return navigateTo(localePath(preferredLocale), { replace: true })
+        // Keep the hash, so a link to /#experience still lands on that section.
+        return navigateTo({ path: localePath(preferredLocale), hash: route.hash }, { replace: true })
     }
 
     portfolioController.persistLocale(routeLocale, localeCookie)
@@ -357,9 +308,6 @@ const setupSectionObserver = (): void => {
 }
 
 onMounted(() => {
-    // The head script in nuxt.config.ts has already applied the theme before first paint.
-    theme.value = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-
     restorePreferredLocale()
 
     if (portfolio.value) {
@@ -368,11 +316,11 @@ onMounted(() => {
 
     setupSectionObserver()
 
-    // `userAgentData` (Chromium only) isn't in TypeScript's DOM types yet.
-    const { userAgentData } = navigator as Navigator & { userAgentData?: { platform?: string } }
-    const platform = userAgentData?.platform ?? navigator.platform ?? ''
-    shortcutLabel.value = /mac|iphone|ipad/i.test(platform) ? '⌘K' : 'Ctrl K'
-    window.addEventListener('keydown', onGlobalKeydown)
+    // Arriving from another page (a note's command menu) with #section: client-side
+    // navigation doesn't scroll to it on its own.
+    if (route.hash) {
+        nextTick(() => document.getElementById(route.hash.slice(1))?.scrollIntoView())
+    }
 })
 
 watch(portfolio, (content) => {
@@ -384,7 +332,6 @@ watch(portfolio, (content) => {
 onBeforeUnmount(() => {
     sectionObserver?.disconnect()
     clearTimeout(toastTimer)
-    window.removeEventListener('keydown', onGlobalKeydown)
 })
 </script>
 

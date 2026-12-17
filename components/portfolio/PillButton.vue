@@ -40,7 +40,7 @@ const classes = computed(() => [
     props.variant === 'primary' ? props.themeStyles.primaryButton : props.themeStyles.secondaryButton,
     props.variant === 'icon' ? ICON_SIZES[props.size] : SIZES[props.size],
     props.themeStyles.focusRing,
-    'inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-medium',
+    'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-medium',
     'transition-[background-color,transform] duration-200 ease-out active:scale-[0.96]',
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
 ])

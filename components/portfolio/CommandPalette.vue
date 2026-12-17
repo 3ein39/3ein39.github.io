@@ -5,12 +5,12 @@
                 class="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh]"
                 :initial="{ opacity: 0 }" :animate="{ opacity: 1 }" :exit="{ opacity: 0 }"
                 :transition="{ duration: 0.18 }">
-                <div :class="themeStyles.scrim" class="absolute inset-0 backdrop-blur-sm" aria-hidden="true"
+                <div :class="themeStyles.scrim" class="absolute inset-0" aria-hidden="true"
                     @click="close" />
 
                 <motion.div role="dialog" aria-modal="true" :aria-label="strings.title"
-                    :class="themeStyles.glassStrong"
-                    class="glass relative w-full max-w-xl overflow-hidden rounded-[24px] backdrop-blur-2xl backdrop-saturate-150"
+                    :class="themeStyles.floating"
+                    class="relative w-full max-w-xl overflow-hidden rounded-xl"
                     :initial="{ opacity: 0, scale: 0.96, y: -12 }" :animate="{ opacity: 1, scale: 1, y: 0 }"
                     :transition="{ type: 'spring', stiffness: 420, damping: 34 }" @keydown="onKeydown">
                     <div :class="themeStyles.divider" class="flex items-center gap-3 border-b px-5">
@@ -35,7 +35,7 @@
                             <li v-for="item in group.items" :id="item.id" :key="item.id" role="option"
                                 :aria-selected="item.id === activeItem?.id"
                                 :class="item.id === activeItem?.id ? themeStyles.paletteActive : ''"
-                                class="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-[15px]"
+                                class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-[15px]"
                                 @click="run(item)" @pointermove="activeIndex = item.index">
                                 <component :is="item.icon" :size="18" weight="bold" aria-hidden="true"
                                     :class="item.id === activeItem?.id ? themeStyles.accentText : themeStyles.textMuted" />
@@ -86,6 +86,7 @@ import {
     PhLinkedinLogo,
     PhMagnifyingGlass,
     PhMoon,
+    PhNotePencil,
     PhPaperPlaneTilt,
     PhQuotes,
     PhSquaresFour,
@@ -97,6 +98,14 @@ import type { Locale } from '~/constants/locales'
 import type { ThemeStyles } from '~/constants/theme'
 import type { Links, NavItem, PaletteCopy } from '~/types/portfolio'
 
+// The notes group: a link to all notes plus one entry per note, so typing a word finds an article.
+export interface PaletteNotes {
+    label: string
+    allLabel: string
+    indexPath: string
+    items: { title: string; summary: string; to: string }[]
+}
+
 const props = defineProps<{
     open: boolean
     themeStyles: ThemeStyles
@@ -105,6 +114,7 @@ const props = defineProps<{
     links: Links
     isDark: boolean
     locale: Locale
+    notes?: PaletteNotes
 }>()
 
 const emit = defineEmits<{
@@ -142,6 +152,8 @@ interface PaletteItem {
     run?: () => void
     href?: string
     external?: boolean
+    // An in-site route, opened with the router.
+    to?: string
 }
 
 interface PaletteGroup {
@@ -166,6 +178,22 @@ const allGroups = computed<PaletteGroup[]>(() => [
             })),
         ],
     },
+    ...(props.notes
+        ? [{
+            key: 'notes',
+            label: props.notes.label,
+            items: [
+                { id: 'go-notes', label: props.notes.allLabel, icon: PhNotePencil, keywords: 'notes blog writing articles posts', to: props.notes.indexPath },
+                ...props.notes.items.map((note) => ({
+                    id: `note-${note.to}`,
+                    label: note.title,
+                    icon: PhFileText,
+                    keywords: `note blog article ${note.summary}`,
+                    to: note.to,
+                })),
+            ],
+        }]
+        : []),
     {
         key: 'actions',
         label: props.strings.groups.actions,
@@ -246,6 +274,11 @@ const close = () => emit('update:open', false)
 const run = async (item: PaletteItem): Promise<void> => {
     close()
     await nextTick()
+
+    if (item.to) {
+        await navigateTo(item.to)
+        return
+    }
 
     if (item.href) {
         if (item.external) {

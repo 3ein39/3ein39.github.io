@@ -1,71 +1,58 @@
 <template>
     <section id="projects" data-section="projects" class="scroll-mt-28 py-20 sm:py-28">
-        <SectionHeading :eyebrow="section.eyebrow" :title="section.title"
-            :theme-styles="themeStyles" />
+        <SectionHeading :title="section.title" :theme-styles="themeStyles" />
 
         <div class="grid gap-4 md:grid-cols-2">
             <a v-for="(project, index) in projects" :key="project.title" :href="project.githubUrl" target="_blank"
                 rel="noreferrer" :aria-label="`${project.title}: ${section.viewOnGithub}`"
-                :class="[themeStyles.surface, themeStyles.focusRing, index === 0 ? 'md:col-span-2' : '']"
-                class="reveal group relative isolate flex flex-col overflow-hidden rounded-[32px] p-7 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:p-9"
-                @pointermove="trackPointer">
-                <!-- Cursor-following glow; position comes from CSS variables, not reactive state. -->
-                <span aria-hidden="true"
-                    class="pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                    :style="{ background: `radial-gradient(560px circle at var(--spot-x, 50%) var(--spot-y, 0%), ${themeStyles.spotlight}, transparent 45%)` }" />
-
-                <div class="flex items-start justify-between gap-4">
-                    <p :class="themeStyles.accentText" class="text-sm font-semibold">{{ project.category }}</p>
-                    <span :class="themeStyles.secondaryButton"
-                        class="grid h-10 w-10 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-45 rtl:-scale-x-100 rtl:group-hover:-rotate-45">
-                        <PhArrowUpRight :size="18" weight="bold" aria-hidden="true" />
-                    </span>
+                :class="[themeStyles.surface, themeStyles.focusRing, index === 0 ? 'md:col-span-2 lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]' : '']"
+                class="group flex flex-col overflow-hidden rounded-[10px] transition-shadow duration-300 hover:ring-signal/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2">
+                <div :class="index === 0 ? 'h-44 lg:order-last lg:h-auto lg:border-b-0 lg:border-s' : 'h-36'"
+                    class="relative overflow-hidden border-b border-line"
+                   >
+                    <ProjectArt :pattern="artFor(index).pattern" :tone="artFor(index).tone"
+                        class="transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
                 </div>
 
-                <div :class="index === 0 && project.metrics?.length ? 'lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12' : ''"
-                    class="flex flex-1 flex-col">
-                    <div class="flex flex-col">
-                        <h3 :class="index === 0 ? 'mt-4 text-4xl sm:text-5xl' : 'mt-3 text-2xl sm:text-3xl'"
-                            class="font-semibold tracking-[-0.035em] text-balance">
-                            {{ project.title }}
-                        </h3>
+                <div class="flex flex-1 flex-col p-6 sm:p-8">
+                    <p :class="themeStyles.textMuted" class="text-sm">{{ project.category }}</p>
+                    <h3 :class="index === 0 ? 'text-3xl sm:text-4xl' : 'text-2xl'"
+                        class="mt-2 font-semibold tracking-[-0.03em] text-balance">
+                        {{ project.title }}
+                    </h3>
+                    <p :class="themeStyles.textMuted" class="mt-3 max-w-[62ch] text-base leading-relaxed text-pretty">
+                        {{ project.summary }}
+                    </p>
 
-                        <p :class="[themeStyles.textMuted, index === 0 ? 'text-lg' : 'text-base']"
-                            class="mt-4 leading-relaxed text-pretty">
-                            {{ project.summary }}
-                        </p>
-                    </div>
-
-                    <dl v-if="project.metrics?.length" class="mt-8 grid grid-cols-2 gap-3 lg:mt-4 lg:self-end">
-                        <div v-for="metric in project.metrics" :key="metric.label" :class="themeStyles.card"
-                            class="flex flex-col-reverse justify-end rounded-[22px] p-5">
-                            <dt :class="themeStyles.textMuted" class="mt-2 text-sm leading-snug">{{ metric.label }}</dt>
-                            <dd class="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl">
+                    <dl v-if="project.metrics?.length" class="mt-6 flex flex-wrap gap-x-10 gap-y-4">
+                        <div v-for="metric in project.metrics" :key="metric.label" class="flex flex-col-reverse">
+                            <dt :class="themeStyles.textMuted" class="mt-1 text-sm leading-snug">{{ metric.label }}</dt>
+                            <dd :class="themeStyles.dataText" class="text-3xl font-semibold tracking-[-0.03em] tabular-nums">
                                 <span dir="ltr">{{ metric.value }}</span>
                             </dd>
                         </div>
                     </dl>
-                </div>
 
-                <div class="mt-auto pt-8">
-                    <ul class="flex flex-wrap gap-1.5">
-                        <li v-for="item in project.stack" :key="item" :class="themeStyles.chip"
-                            class="rounded-full px-3 py-1 text-xs font-medium">
-                            {{ item }}
-                        </li>
-                    </ul>
-                    <p :class="themeStyles.textMuted" class="mt-6 inline-flex items-center gap-2 text-sm font-medium">
-                        <PhGithubLogo :size="16" weight="fill" aria-hidden="true" />
-                        {{ section.viewOnGithub }}
-                    </p>
+                    <div class="mt-auto pt-7">
+                        <ul class="flex flex-wrap gap-1.5">
+                            <li v-for="item in project.stack" :key="item" :class="themeStyles.chip"
+                                class="rounded px-2 py-0.5 text-xs font-medium">
+                                {{ item }}
+                            </li>
+                        </ul>
+                        <p :class="themeStyles.accentText" class="mt-5 inline-flex items-center gap-2 text-sm font-medium">
+                            <PhGithubLogo :size="16" weight="fill" aria-hidden="true" />
+                            <span class="underline-offset-4 group-hover:underline">{{ section.viewOnGithub }}</span>
+                        </p>
+                    </div>
                 </div>
             </a>
         </div>
 
-        <p class="reveal mt-10">
+        <p class="mt-8">
             <a :href="section.githubProjectsUrl" target="_blank" rel="noreferrer"
                 :class="[themeStyles.accentText, themeStyles.focusRing]"
-                class="group inline-flex items-center gap-2 rounded-full text-[15px] font-semibold focus:outline-none focus-visible:ring-2">
+                class="rounded-md text-[15px] font-medium underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2">
                 {{ section.githubLink }}
             </a>
         </p>
@@ -73,7 +60,8 @@
 </template>
 
 <script setup lang="ts">
-import { PhArrowUpRight, PhGithubLogo } from '@phosphor-icons/vue'
+import { PhGithubLogo } from '@phosphor-icons/vue'
+import ProjectArt, { type ArtPattern, type ArtTone } from './ProjectArt.vue'
 import SectionHeading from './SectionHeading.vue'
 import type { ThemeStyles } from '~/constants/theme'
 import type { Project, Sections } from '~/types/portfolio'
@@ -84,10 +72,13 @@ defineProps<{
     projects: Project[]
 }>()
 
-const trackPointer = (event: PointerEvent): void => {
-    const card = event.currentTarget as HTMLElement
-    const rect = card.getBoundingClientRect()
-    card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
-    card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)
-}
+// One growth pattern per project, in the order of the locale JSON: a seed cluster for
+// ServiceSphere (many providers), branching veins for the parallel MPI work, tree rings for BookEra.
+const ART: { pattern: ArtPattern; tone: ArtTone }[] = [
+    { pattern: 'cluster', tone: 'coral' },
+    { pattern: 'veins', tone: 'signal' },
+    { pattern: 'rings', tone: 'pollen' },
+]
+
+const artFor = (index: number) => ART[index % ART.length]!
 </script>

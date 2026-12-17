@@ -3,12 +3,16 @@ import { defineNuxtConfig } from 'nuxt/config'
 
 export default defineNuxtConfig({
   devtools: { enabled: true },
-  modules: ['@nuxtjs/tailwindcss', '@nuxt/fonts', 'motion-v/nuxt'],
+  modules: ['@nuxtjs/tailwindcss', '@nuxt/fonts', 'motion-v/nuxt', '@nuxt/content'],
+  content: {
+    // Node's built-in SQLite: no native module to build.
+    experimental: { sqliteConnector: 'native' },
+  },
   css: ['~/assets/css/main.css'],
   fonts: {
     families: [
-      { name: 'Geist', provider: 'google', weights: [400, 500, 600, 700] },
-      { name: 'Playpen Sans Arabic', provider: 'google', weights: [400, 500, 600, 700], subsets: ['arabic', 'latin'] },
+      { name: 'Space Grotesk', provider: 'google', weights: [400, 500, 600] },
+      { name: 'IBM Plex Sans Arabic', provider: 'google', weights: [400, 500, 600], subsets: ['arabic'] },
     ],
   },
   experimental: {
@@ -30,7 +34,7 @@ export default defineNuxtConfig({
       script: [
         {
           // Runs before first paint: apply the saved theme, else the OS preference.
-          // Keep the storage key in sync with applyTheme() in pages/[[locale]].vue.
+          // Keep the storage key in sync with composables/useTheme.ts.
           innerHTML: "(function(){try{var t=localStorage.getItem('hussein-portfolio-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}var r=document.documentElement;r.classList.toggle('dark',t==='dark');r.style.colorScheme=t}catch(e){}})()",
           tagPosition: 'head',
         },
@@ -56,7 +60,9 @@ export default defineNuxtConfig({
     preset: 'static',
     compatibilityDate: '2026-04-30',
     prerender: {
-      routes: ['/', '/ar/', '/api/portfolio/en', '/api/portfolio/ar'],
+      routes: ['/', '/ar/', '/notes/', '/ar/notes/', '/sitemap.xml', '/api/portfolio/en', '/api/portfolio/ar'],
+      // Follows links from the notes index to every note.
+      crawlLinks: true,
     },
   },
 })

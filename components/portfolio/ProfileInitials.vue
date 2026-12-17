@@ -1,5 +1,5 @@
 <template>
-    <div :class="[themeStyles.accentSoft, sizeClass, 'flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold']"
+    <div :class="[themeStyles.chip, sizeClass, 'flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold']"
         :aria-label="label" role="img">
         <img v-if="imageUrl" :alt="label" :src="imageUrl" class="h-full w-full object-cover" loading="lazy">
         <span v-else aria-hidden="true">{{ displayInitials }}</span>

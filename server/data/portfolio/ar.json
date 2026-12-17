@@ -23,7 +23,7 @@
   },
   "hero": {
     "availability": "متاح لمشاريع Full-stack",
-    "role": "مطور Full-stack · NestJS و Vue",
+    "role": "مطور Full-stack أعمل بـ NestJS و Vue",
     "bio": "أبني تطبيقات ويب متكاملة باستخدام Vue وNuxt وNestJS وNode.js، وأحوّل المتطلبات المعقدة إلى منتجات موثوقة. خريج علوم حاسب (جامعة الفيوم 2025)، متأهل ECPC ومرشد لأكثر من 100 طالب في الخوارزميات.",
     "ctaWork": "عرض الأعمال",
     "ctaContact": "تواصل معي"
@@ -56,7 +56,7 @@
     "work": {
       "eyebrow": "الأعمال",
       "title": "مشاريع مختارة.",
-      "githubLink": "المزيد من المشاريع على GitHub ←",
+      "githubLink": "المزيد من المشاريع على GitHub",
       "githubProjectsUrl": "https://github.com/3ein39?tab=repositories",
       "clickHint": "انقر لمزيد من المعلومات",
       "viewOnGithub": "عرض على GitHub"
@@ -191,9 +191,13 @@
     "copied": "تم نسخ البريد الإلكتروني",
     "skillsLabel": "المهارات",
     "highlightsLabel": "لمحة سريعة",
-    "paletteHint": "اضغط {key} لفتح قائمة الأوامر"
+    "paletteHint": "اضغط {key} لفتح قائمة الأوامر",
+    "seedCaption": "تُرتّب زهرة عباد الشمس بذورها بزاوية 137.5° بين كل بذرة والتالية، وهي الزاوية الذهبية، فتتراصّ بلا فراغات. غيّر الزاوية وشاهد النمط يتفكك.",
+    "seedAngle": "زاوية البذور",
+    "seedReset": "العودة إلى 137.5°"
   },
   "palette": {
+    "search": "بحث",
     "title": "قائمة الأوامر",
     "placeholder": "اكتب أمراً أو ابحث…",
     "empty": "لا توجد نتائج",
@@ -210,6 +214,17 @@
     "hintNavigate": "للتنقل",
     "hintSelect": "للاختيار",
     "hintClose": "للإغلاق"
+  },
+  "notes": {
+    "title": "ملاحظات",
+    "description": "كتابات متفرقة عن بناء البرمجيات والخوارزميات والإتقان، مع أجزاء تفاعلية تجرّبها بنفسك.",
+    "latest": "أحدث الملاحظات",
+    "all": "كل الملاحظات",
+    "back": "كل الملاحظات",
+    "home": "الرئيسية",
+    "minutes": "{n} دقائق قراءة",
+    "empty": "أول ملاحظة في الطريق.",
+    "onThisPage": "بقلم حسين هاني"
   },
   "notFound": {
     "eyebrow": "404",

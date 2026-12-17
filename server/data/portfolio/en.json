@@ -23,7 +23,7 @@
   },
   "hero": {
     "availability": "Open to full-stack work",
-    "role": "Full-stack developer · NestJS & Vue",
+    "role": "Full-stack developer working with NestJS and Vue",
     "bio": "I build end-to-end web applications with Vue, Nuxt, NestJS, and Node.js, turning complex requirements into reliable products. CS graduate (Fayoum University, 2025), ECPC finalist, and mentor to 100+ students in algorithms.",
     "ctaWork": "View work",
     "ctaContact": "Get in touch"
@@ -56,7 +56,7 @@
     "work": {
       "eyebrow": "Work",
       "title": "Selected projects.",
-      "githubLink": "More projects on GitHub →",
+      "githubLink": "More projects on GitHub",
       "githubProjectsUrl": "https://github.com/3ein39?tab=repositories",
       "clickHint": "Click for more info",
       "viewOnGithub": "View on GitHub"
@@ -191,9 +191,13 @@
     "copied": "Email address copied",
     "skillsLabel": "Skills",
     "highlightsLabel": "At a glance",
-    "paletteHint": "Press {key} to open the command menu"
+    "paletteHint": "Press {key} to open the command menu",
+    "seedCaption": "Sunflowers space their seeds 137.5° apart, the golden angle, and pack them without gaps. Turn the angle and watch the pattern break.",
+    "seedAngle": "Seed angle",
+    "seedReset": "Back to 137.5°"
   },
   "palette": {
+    "search": "Search",
     "title": "Command menu",
     "placeholder": "Type a command or search…",
     "empty": "No results",
@@ -210,6 +214,17 @@
     "hintNavigate": "to navigate",
     "hintSelect": "to select",
     "hintClose": "to close"
+  },
+  "notes": {
+    "title": "Notes",
+    "description": "Occasional writing on building software, algorithms and craft, with interactive pieces to play with.",
+    "latest": "Latest notes",
+    "all": "All notes",
+    "back": "All notes",
+    "home": "Home",
+    "minutes": "{n} min read",
+    "empty": "The first note is on its way.",
+    "onThisPage": "Written by Hussein Hany"
   },
   "notFound": {
     "eyebrow": "404",

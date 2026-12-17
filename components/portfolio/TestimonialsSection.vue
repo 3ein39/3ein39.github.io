@@ -1,17 +1,17 @@
 <template>
     <section id="testimonials" data-section="testimonials" class="scroll-mt-28 py-20 sm:py-28">
-        <SectionHeading :description="section.description" :eyebrow="section.eyebrow" :title="section.title"
+        <SectionHeading :description="section.description" :title="section.title"
             :theme-styles="themeStyles" />
 
-        <figure :class="themeStyles.surface" class="reveal rounded-[32px] p-7 sm:p-12 lg:p-16">
-            <PhQuotes :size="44" weight="fill" :class="themeStyles.accentText" class="rtl:-scale-x-100"
+        <figure>
+            <PhQuotes :size="40" weight="fill" :class="themeStyles.editorialText" class="rtl:-scale-x-100"
                 aria-hidden="true" />
 
             <blockquote>
-                <p class="mt-6 text-2xl font-medium leading-[1.3] tracking-[-0.02em] text-balance sm:text-3xl lg:text-[2.6rem] lg:leading-[1.2]">
+                <p class="mt-5 max-w-[34ch] text-2xl font-medium leading-[1.3] tracking-[-0.02em] text-balance sm:text-3xl lg:text-[2.4rem] lg:leading-[1.2]">
                     {{ leadParagraph }}
                 </p>
-                <div class="mt-8 grid gap-6 md:grid-cols-2">
+                <div class="mt-8 grid max-w-5xl gap-6 md:grid-cols-2">
                     <p v-for="paragraph in otherParagraphs" :key="paragraph" :class="themeStyles.textMuted"
                         class="text-lg leading-relaxed text-pretty">
                         {{ paragraph }}
@@ -31,16 +31,16 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <span :class="themeStyles.accentSoft"
-                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
+                    <span :class="themeStyles.chip"
+                        class="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium">
                         <PhLinkedinLogo :size="14" weight="fill" aria-hidden="true" />
                         {{ section.linkedinLabel }}
                     </span>
                     <span v-for="tag in section.tags" :key="tag" :class="themeStyles.chip"
-                        class="rounded-full px-3 py-1 text-xs font-medium">
+                        class="rounded px-2.5 py-1 text-xs font-medium">
                         {{ tag }}
                     </span>
-                    <span :class="themeStyles.textMuted" class="ms-1 text-xs">{{ recommendation.date }}</span>
+                    <span :class="themeStyles.dataText" class="ms-1 text-xs tabular-nums">{{ recommendation.date }}</span>
                 </div>
             </figcaption>
         </figure>
