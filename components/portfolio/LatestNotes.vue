@@ -16,7 +16,7 @@
                     <time :datetime="note.date" :class="themeStyles.dataText" class="text-sm font-medium tabular-nums">
                         {{ formatNoteDate(note.date, locale) }}
                     </time>
-                    <span class="mt-2 text-xl font-semibold tracking-[-0.02em] text-balance group-hover:text-signal">
+                    <span class="mt-2 text-xl font-semibold tracking-[-0.02em] text-balance group-hover:text-signal-ink">
                         {{ note.title }}
                     </span>
                     <span :class="themeStyles.textMuted" class="mt-2 leading-relaxed text-pretty">{{ note.summary }}</span>

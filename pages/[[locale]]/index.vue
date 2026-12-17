@@ -184,7 +184,7 @@ watch(
             ],
             meta: [
                 // Matches the page background (themeStyles.page) for the browser UI.
-                { name: 'theme-color', content: '#eff4f1', media: '(prefers-color-scheme: light)' },
+                { name: 'theme-color', content: '#f3f7f5', media: '(prefers-color-scheme: light)' },
                 { name: 'theme-color', content: '#030705', media: '(prefers-color-scheme: dark)' },
             ],
             script: [

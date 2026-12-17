@@ -2,15 +2,20 @@
 
 :root {
     /* Light theme. Channels are space-separated RGB so Tailwind can add alpha. See DESIGN.md. */
-    --c-page: 239 244 241;
+    --c-page: 243 247 245;
     --c-raised: 255 255 255;
     --c-line: 214 224 218;
     --c-ink: 7 17 12;
     --c-muted: 75 94 85;
-    --c-signal: 8 112 127;
-    --c-on-signal: 255 255 255;
-    --c-pollen: 138 90 0;
-    --c-coral: 194 59 43;
+    /* Each accent has a bright fill (shapes, buttons, dots) and a deeper ink for text,
+       because a bright colour can't also be readable text on a light page. */
+    --c-signal: 0 184 217;
+    --c-signal-ink: 0 117 140;
+    --c-on-signal: 4 38 44;
+    --c-pollen: 245 164 0;
+    --c-pollen-ink: 151 90 0;
+    --c-coral: 255 90 69;
+    --c-coral-ink: 209 46 26;
 }
 
 :root.dark {
@@ -23,6 +28,10 @@
     --c-on-signal: 3 38 44;
     --c-pollen: 242 180 65;
     --c-coral: 255 114 98;
+    /* On the dark page the bright fills are already readable as text. */
+    --c-signal-ink: 34 211 238;
+    --c-pollen-ink: 242 180 65;
+    --c-coral-ink: 255 114 98;
 }
 
 html {

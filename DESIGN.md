@@ -20,14 +20,21 @@ components never hard-code hex values.
 
 | Token    | Name   | Dark      | Light     | Job |
 | -------- | ------ | --------- | --------- | --- |
-| `page`   | Abyss  | `#030705` | `#EFF4F1` | Page background |
+| `page`   | Abyss  | `#030705` | `#F3F7F5` | Page background |
 | `raised` | Canopy | `#0A120E` | `#FFFFFF` | Cards, menus, anything above the page |
 | `line`   | Root   | `#17241D` | `#D6E0DA` | Hairlines and borders |
 | `ink`    | Mist   | `#E3EDE8` | `#07110C` | Main text |
 | `muted`  | Lichen | `#8FA39A` | `#4B5E55` | Supporting text |
-| `signal` | Cyan   | `#22D3EE` | `#08707F` | The only colour that is clickable: links, buttons, focus |
-| `pollen` | Pollen | `#F2B441` | `#8A5A00` | Numbers, dates, measurements, highlights |
-| `coral`  | Coral  | `#FF7262` | `#C23B2B` | Editorial emphasis: quotes, warnings, illustrations |
+| `signal` | Cyan   | `#22D3EE` | `#00B8D9` (text `#00758C`) | The only colour that is clickable: links, buttons, focus |
+| `pollen` | Pollen | `#F2B441` | `#F5A400` (text `#975A00`) | Numbers, dates, measurements, highlights |
+| `coral`  | Coral  | `#FF7262` | `#FF5A45` (text `#D12E1A`) | Editorial emphasis: quotes, warnings, illustrations |
+
+In light mode each accent has two values: the bright one for fills (buttons,
+seeds, dots, rails, illustrations) and a deeper one for text, as Tailwind's
+`signal-ink`, `pollen-ink` and `coral-ink`. Bright colours can't be readable
+text on a light page, and the deep ones alone made the light theme look dull.
+In dark mode both values are the same. Buttons in both themes are a bright
+fill with dark text.
 
 Rules:
 - Cyan means "you can act on this". Never use it for decoration.
