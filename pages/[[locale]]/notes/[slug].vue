@@ -179,6 +179,36 @@ useHead(() => ({
     padding: 1.1rem 1.25rem;
     font-size: 0.9rem;
     line-height: 1.6;
+    direction: ltr;
+    text-align: left;
+}
+
+:deep(.note-body > table) {
+    display: block;
+    margin-top: 1.5rem;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 1rem;
+}
+
+:deep(.note-body th),
+:deep(.note-body td) {
+    border-bottom: 1px solid rgb(var(--c-line));
+    padding-block: 0.6rem;
+    padding-inline-end: 1.25rem;
+    text-align: start;
+    vertical-align: top;
+}
+
+:deep(.note-body th) {
+    font-weight: 600;
+    color: rgb(var(--c-ink));
+}
+
+:deep(.note-body td) {
+    color: rgb(var(--c-ink) / 0.88);
+    font-variant-numeric: tabular-nums;
 }
 
 :deep(.note-body > blockquote) {
