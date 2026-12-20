@@ -5,7 +5,7 @@ date: '2026-12-17'
 tags: [postgres, testing, nestjs, interactive]
 ---
 
-For a while at Wisemen, the API test job in CI failed at random. Some runs stopped with this error from Postgres:
+For a while at work, the API test job in CI failed at random. Some runs stopped with this error from Postgres:
 
 ```text
 error: sorry, too many clients already
